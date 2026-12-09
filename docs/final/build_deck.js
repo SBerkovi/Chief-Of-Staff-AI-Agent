@@ -75,7 +75,7 @@ async function icon(Comp, color) {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M + i * 3.95, y: 5.55, w: 3.7, h: 0.75, rectRadius: 0.1, fill: { color: C.accent1 }, line: { color: C.accent1 } });
     text(s, t, { x: M + i * 3.95 + 0.2, y: 5.55, w: 3.3, h: 0.75, fontSize: 16, color: C.background1, valign: "middle", bold: true });
   });
-  s.addNotes("TALK PLAN, 10 min max (aim for 9): title + request 1:00 · architecture 1:00 · live demo 2:30 · cases + baseline 1:00 · two failures 1:45 · fixes + retest 1:15 · final + findings 0:45. Split the sections between speakers so everyone talks; the backup slide is for Q&A only.\n\nThe agent plans a graduate student's day from their calendar and task list. This final checkpoint: run every case, read the traces, analyze two failures, fix them, retest and compare. All personal data is synthetic; the academic calendar is the real Marist calendar.");
+  s.addNotes("TALK PLAN, 10 min max (aim for 9): title + request 1:00 · architecture 1:00 · live demo 2:30 (no slide; switch to the app after the architecture slide) · cases + baseline 1:00 · two failures 1:45 · fixes + retest 1:15 · final + findings 0:45. Split the sections between speakers so everyone talks; the backup slide is for Q&A only.\n\nThe agent plans a graduate student's day from their calendar and task list. This final checkpoint: run every case, read the traces, analyze two failures, fix them, retest and compare. All personal data is synthetic; the academic calendar is the real Marist calendar.");
 
   // ---------- 2. what it does ----------
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Overview" });
@@ -135,27 +135,6 @@ async function icon(Comp, color) {
   seg(11.04, 4.53, 11.04, 5.15, true);                     // breaker -> MCP
   text(s, "Orange: added in this checkpoint, with the code ranking and the scoping rule in the skill", { x: M, y: 6.6, w: 9, h: 0.3, fontSize: 11, color: C.accent2 });
   s.addNotes("Every tool call, including the planner subagent's, passes the permission gate. The calendar is only reachable through the MCP server, and now through a per-run circuit breaker. get_tasks now returns the ranking computed by code. Inbox triage (T2) and meeting follow-ups (T3) from the proposal are future work.");
-
-  // ---------- live demo ----------
-  pres.addSection({ title: "Demo" });
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Demo" });
-  s.addText("Live demo: the working system", { placeholder: "title" });
-  const demo = [
-    [fa.FaPlay, "1 · The daily briefing", "React frontend (api_server.py) → the B1 request. Show: meetings with the E05/E06 conflict, top three from the code ranking, the verified plan with the T01 shortfall.", "about 30 s to answer"],
-    [fa.FaUserCheck, "2 · Nothing booked without you", "“Plan my day and book the blocks” → the bookings appear as Approve / Decline cards; decline one and the calendar is unchanged.", "the permission gate"],
-    [fa.FaBolt, "3 · A failure, handled", "Run eval case T2 from the frontend (calendar server hangs). Show the second calendar call failing at once, then the trace view.", "the circuit breaker"],
-  ];
-  for (let i = 0; i < demo.length; i++) {
-    const x = M + i * 4.1, y = 1.5;
-    card(s, x, y, 3.85, 4.4, HEX.light, "demo step " + (i + 1));
-    await iconCircle(s, demo[i][0], x + 0.3, y + 0.3, 0.62, i === 2 ? HEX.orange : HEX.teal, HEX.white);
-    text(s, demo[i][1], { x: x + 1.08, y: y + 0.36, w: 2.65, h: 0.55, fontSize: 17, bold: true, valign: "middle" });
-    text(s, demo[i][2], { x: x + 0.3, y: y + 1.15, w: 3.3, h: 2.5, fontSize: 14 });
-    text(s, demo[i][3], { x: x + 0.3, y: y + 3.8, w: 3.3, h: 0.35, fontSize: 12, italic: true, color: C.accent4 });
-  }
-  text(s, "Backup if the network or the model is slow: the saved traces, e.g. python -m tracing.render traces/20261209-003714-dce04c.jsonl (B1) and …-002952-213f2b (T2).",
-    { x: M, y: 6.15, w: W - 2 * M, h: 0.5, fontSize: 12, color: C.accent4 });
-  s.addNotes("About 2.5 minutes. Before the talk: start .venv/bin/python api_server.py, open http://localhost:8000, and run the B1 request once so the server and the model are warm. Keep a terminal with the rendered B1 and T2 traces ready in case the live call is slow. Step 1: paste the B1 request. Step 2: ask it to plan and book; decline a block. Step 3: run case T2 from the eval panel; point at the second list_events call failing in about 0.3 s.");
 
   // ---------- 5. evaluation setup ----------
   pres.addSection({ title: "Evaluation" });
