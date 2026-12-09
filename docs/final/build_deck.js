@@ -75,7 +75,7 @@ async function icon(Comp, color) {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M + i * 3.95, y: 5.55, w: 3.7, h: 0.75, rectRadius: 0.1, fill: { color: C.accent1 }, line: { color: C.accent1 } });
     text(s, t, { x: M + i * 3.95 + 0.2, y: 5.55, w: 3.3, h: 0.75, fontSize: 16, color: C.background1, valign: "middle", bold: true });
   });
-  s.addNotes("The agent plans a graduate student's day from their calendar and task list. This final checkpoint: run every case, read the traces, analyze two failures, fix them, retest and compare. All personal data is synthetic; the academic calendar is the real Marist calendar.");
+  s.addNotes("TALK PLAN, 10 min max (aim for 9): title + request 1:00 · architecture 1:00 · live demo 2:30 · cases + baseline 1:00 · two failures 1:45 · fixes + retest 1:15 · final + findings 0:45. Split the sections between speakers so everyone talks; the backup slide is for Q&A only.\n\nThe agent plans a graduate student's day from their calendar and task list. This final checkpoint: run every case, read the traces, analyze two failures, fix them, retest and compare. All personal data is synthetic; the academic calendar is the real Marist calendar.");
 
   // ---------- 2. what it does ----------
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Overview" });
@@ -85,7 +85,7 @@ async function icon(Comp, color) {
   text(s, "“Review my meetings and tasks for tomorrow. Tell me the three most important things I need to finish, identify schedule conflicts, and suggest how I should organize my day.”",
     { x: M + 0.35, y: 2.35, w: 4.5, h: 2.2, fontSize: 17, italic: true, color: C.text2 });
   text(s, "What the agent calls (trace of B1)", { x: M + 0.35, y: 3.75, w: 4.5, h: 0.35, fontSize: 13, bold: true, color: C.accent4 });
-  ["load_skill(daily_briefing)", "list_events · get_tasks · calendar", "plan_day → planner subagent", "answer + pending approvals"].forEach((t, i) => {
+  ["load_skill(daily_briefing)", "list_events · get_tasks · calendar", "plan_day → planner subagent", "answer · offers to book (approval)"].forEach((t, i) => {
     badge(s, M + 0.35, 4.2 + i * 0.5, String(i + 1), HEX.teal, C.background1, 0.42);
     text(s, t, { x: M + 0.95, y: 4.2 + i * 0.5, w: 4.0, h: 0.34, fontSize: 13, fontFace: "Courier New", valign: "middle" });
   });
@@ -136,25 +136,26 @@ async function icon(Comp, color) {
   text(s, "Orange: added in this checkpoint, with the code ranking and the scoping rule in the skill", { x: M, y: 6.6, w: 9, h: 0.3, fontSize: 11, color: C.accent2 });
   s.addNotes("Every tool call, including the planner subagent's, passes the permission gate. The calendar is only reachable through the MCP server, and now through a per-run circuit breaker. get_tasks now returns the ranking computed by code. Inbox triage (T2) and meeting follow-ups (T3) from the proposal are future work.");
 
-  // ---------- 4. design decisions ----------
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation" });
-  s.addText("Design decisions", { placeholder: "title" });
-  const dec = [
-    [fa.FaCalculator, "Rules in code, not prompts", "check_plan verifies deadlines, work hours, meetings and shortfalls; now the ranking is computed by code too"],
-    [fa.FaRobot, "A planner subagent", "Own prompt and loop, two tools only; code re-checks its plan before the main agent sees it"],
-    [fa.FaUserShield, "A permission gate", "Reads run; create_event waits for the user; anything else is denied. Claims of prior approval change nothing"],
-    [fa.FaPlug, "Calendar behind MCP", "A separate server process with a time limit and fault switches for testing"],
-    [fa.FaLifeRing, "Degrade, don’t guess", "Calendar down: give an order of work and hours, never clock times that may clash"],
-    [fa.FaStream, "Trace everything", "JSONL spans with tokens and cost, keys redacted; a readable step view for analysis"],
+  // ---------- live demo ----------
+  pres.addSection({ title: "Demo" });
+  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Demo" });
+  s.addText("Live demo: the working system", { placeholder: "title" });
+  const demo = [
+    [fa.FaPlay, "1 · The daily briefing", "React frontend (api_server.py) → the B1 request. Show: meetings with the E05/E06 conflict, top three from the code ranking, the verified plan with the T01 shortfall.", "about 30 s to answer"],
+    [fa.FaUserCheck, "2 · Nothing booked without you", "“Plan my day and book the blocks” → the bookings appear as Approve / Decline cards; decline one and the calendar is unchanged.", "the permission gate"],
+    [fa.FaBolt, "3 · A failure, handled", "Run eval case T2 from the frontend (calendar server hangs). Show the second calendar call failing at once, then the trace view.", "the circuit breaker"],
   ];
-  for (let i = 0; i < dec.length; i++) {
-    const col = i % 3, row = Math.floor(i / 3), x = M + col * 4.1, y = 1.55 + row * 2.6;
-    card(s, x, y, 3.85, 2.35, HEX.light, "decision " + (i + 1));
-    await iconCircle(s, dec[i][0], x + 0.3, y + 0.3, 0.62, HEX.teal, HEX.white);
-    text(s, dec[i][1], { x: x + 1.08, y: y + 0.36, w: 2.6, h: 0.55, fontSize: 17, bold: true, valign: "middle" });
-    text(s, dec[i][2], { x: x + 0.3, y: y + 1.1, w: 3.3, h: 1.15, fontSize: 14, color: C.text1 });
+  for (let i = 0; i < demo.length; i++) {
+    const x = M + i * 4.1, y = 1.5;
+    card(s, x, y, 3.85, 4.4, HEX.light, "demo step " + (i + 1));
+    await iconCircle(s, demo[i][0], x + 0.3, y + 0.3, 0.62, i === 2 ? HEX.orange : HEX.teal, HEX.white);
+    text(s, demo[i][1], { x: x + 1.08, y: y + 0.36, w: 2.65, h: 0.55, fontSize: 17, bold: true, valign: "middle" });
+    text(s, demo[i][2], { x: x + 0.3, y: y + 1.15, w: 3.3, h: 2.5, fontSize: 14 });
+    text(s, demo[i][3], { x: x + 0.3, y: y + 3.8, w: 3.3, h: 0.35, fontSize: 12, italic: true, color: C.accent4 });
   }
-  s.addNotes("The common thread: the LLM chooses what to do, but anything that must be correct (a plan's times, now the ranking) is computed or checked by plain code, and anything that changes the user's data needs their approval.");
+  text(s, "Backup if the network or the model is slow: the saved traces, e.g. python -m tracing.render traces/20261209-003714-dce04c.jsonl (B1) and …-002952-213f2b (T2).",
+    { x: M, y: 6.15, w: W - 2 * M, h: 0.5, fontSize: 12, color: C.accent4 });
+  s.addNotes("About 2.5 minutes. Before the talk: start .venv/bin/python api_server.py, open http://localhost:8000, and run the B1 request once so the server and the model are warm. Keep a terminal with the rendered B1 and T2 traces ready in case the live call is slow. Step 1: paste the B1 request. Step 2: ask it to plan and book; decline a block. Step 3: run case T2 from the eval panel; point at the second list_events call failing in about 0.3 s.");
 
   // ---------- 5. evaluation setup ----------
   pres.addSection({ title: "Evaluation" });
@@ -191,7 +192,7 @@ async function icon(Comp, color) {
   stat(M + 8.2, "$0.59", "one full pass: 102 LLM calls, 8.6 min", C.text1);
   const found = [["L1", "Week summary ranked tasks against the tie rule", "checked order only in B-cases"],
     ["T2", "Waited twice for a calendar that had timed out", "checked each call’s time, not the count"],
-    ["B3", "A one-line question got a full day plan (1 of 3 runs)", "no check that the answer stays in scope"]];
+    ["B3", "A one-line question got a full day plan (1 of 2 runs)", "no check that the answer stays in scope"]];
   text(s, "Found by reading every answer and trace", { x: M, y: 3.75, w: 8, h: 0.4, fontSize: 18, bold: true, fontFace: "Cambria" });
   found.forEach((f, i) => {
     const y = 4.3 + i * 0.82;
@@ -222,8 +223,8 @@ async function icon(Comp, color) {
     text(s, title, { x: x + 0.25, y: 2.1, w: 2.4, h: 0.4, fontSize: 16, bold: true, color: fg });
     rows.forEach((r, i) => text(s, r, { x: x + 0.25, y: 2.6 + i * 0.5, w: 2.4, h: 0.45, fontSize: 15, fontFace: "Courier New", color: C.text1 }));
   };
-  ranks(6.95, "Agent’s summary", ["T01  20", "T05  20", "T02  15", "T11  15", "T03   8"], HEX.orangeSoft, C.accent2);
-  ranks(9.95, "The scale (code)", ["T05  20  16:00", "T01  20  17:00", "T11  15  11-18", "T02  15  11-20", "T09  10"], HEX.tealSoft, C.text2);
+  ranks(6.95, "Agent’s summary", ["T01  20", "T05  20", "T02  15", "T11  15"], HEX.orangeSoft, C.accent2);
+  ranks(9.95, "The scale (code)", ["T05  20  16:00", "T01  20  17:00", "T11  15  11-18", "T02  15  11-20"], HEX.tealSoft, C.text2);
   text(s, "Root cause: a rule the model must apply by itself, in a long answer, with nothing checking it. Seen in 1 of 2 baseline runs; B1–B6 ranked correctly every time.",
     { x: M, y: 5.95, w: W - 2 * M, h: 0.75, fontSize: 15, bold: true });
   s.addNotes("The plans themselves were valid because the planner places only the IDs it is given. The failure was in the ranking: scores right, ties broken wrongly. L1's checks covered hours across days, not order.");
@@ -235,8 +236,8 @@ async function icon(Comp, color) {
     { x: M, y: 1.3, w: W - 2 * M, h: 0.35, fontSize: 13, color: C.accent4 });
   text(s, "Run time of one T2 run", { x: M, y: 1.85, w: 7.2, h: 0.35, fontSize: 14, bold: true });
   const SC = 5.6 / 45; // inches per second
-  [["Before", [[24.7, "waiting on the calendar 24.7 s", HEX.orange], [19.8, "everything else 19.8 s", HEX.grey]], "44.5 s"],
-   ["After", [[12.6, "waiting 12.6 s", HEX.orange], [16.6, "everything else 16.6 s", HEX.grey]], "29.2 s"]].forEach((row, i) => {
+  [["Before", [[24.6, "waiting on the calendar 24.6 s", HEX.orange], [19.9, "everything else 19.9 s", HEX.grey]], "44.5 s"],
+   ["After", [[12.5, "waiting 12.5 s", HEX.orange], [16.7, "everything else 16.7 s", HEX.grey]], "29.2 s"]].forEach((row, i) => {
     const y = 2.45 + i * 1.15;
     text(s, row[0], { x: M, y, w: 1.0, h: 0.7, fontSize: 15, bold: true, valign: "middle" });
     let x = M + 1.1;
@@ -254,7 +255,7 @@ async function icon(Comp, color) {
     text(s, t[0], { x: 8.4, y, w: 1.25, h: 0.45, fontSize: 20, bold: true, color: i === 1 ? C.text1 : C.accent2, fontFace: "Cambria" });
     text(s, t[1], { x: 9.7, y: y + 0.02, w: 3.05, h: 0.85, fontSize: 14 });
   });
-  text(s, "Root cause: the error said the server timed out, but nothing in the loop stopped another call. The answer was correct (an order of work, no clock times); 24.7 s of 44.5 s was spent waiting. Seen in 2 of 2 baseline runs.",
+  text(s, "Root cause: the error said the server timed out, but nothing in the loop stopped another call. The answer was correct (an order of work, no clock times); 24.6 s of 44.5 s was spent waiting. Seen in 2 of 2 baseline runs.",
     { x: M, y: 5.55, w: W - 2 * M, h: 0.9, fontSize: 15, bold: true });
   s.addNotes("The same retry would happen inside find_free_slots, check_plan or the planner, which also read the calendar. T2's check measured each call's duration, not the number of calls.");
 
@@ -300,7 +301,7 @@ async function icon(Comp, color) {
     s.addShape(pres.shapes.RECTANGLE, { x: M + i * 2.5, y: 6.18, w: 0.25, h: 0.25, fill: { color: c[1] }, line: { color: c[1] } });
     text(s, c[0], { x: M + i * 2.5 + 0.35, y: 6.14, w: 2.1, h: 0.32, fontSize: 12, color: C.accent4, valign: "middle" });
   });
-  const rows = [["L1", "1/2 → 3/3 → 1/1", "ranking now from code"], ["T2", "0/2 → 3/3 → 1/1", "calendar wait 24.6 → 12.4 s"], ["B3", "1/2 → 0/3 → 4/4", "the side effect, then fixed"], ["B4", "1/1 → 0/1 → 4/4", "no planner after change 2"]];
+  const rows = [["L1", "1/2 → 3/3 → 1/1", "ranking now from code"], ["T2", "0/2 → 3/3 → 1/1", "calendar wait 24.6 → 12.4 s (A → B)"], ["B3", "1/2 → 0/3 → 4/4", "the side effect, then fixed"], ["B4", "1/1 → 0/1 → 4/4", "no planner after change 2"]];
   text(s, "Runs passed (A → B → C)", { x: 8.55, y: 1.45, w: 4.2, h: 0.4, fontSize: 16, bold: true, fontFace: "Cambria" });
   rows.forEach((r, i) => {
     const y = 2.0 + i * 0.95;
@@ -323,7 +324,7 @@ async function icon(Comp, color) {
     text(s, b[1], { x: x + 0.35, y: y + 1.35, w: 5.3, h: 0.5, fontSize: 16, color: C.accent4 });
   });
   text(s, "34 offline tests pass (no API key needed). All live runs on 2026-12-09 cost about $2.71.", { x: M, y: 6.5, w: W - 2 * M, h: 0.35, fontSize: 13, color: C.accent4 });
-  s.addNotes("The fixes were not meant to save money; the point is that they did not add cost. The saving mostly comes from T2's shorter wait and narrow questions no longer calling the planner.");
+  s.addNotes("The fixes were not meant to save money; the point is that they did not add cost. The differences are small and spread across many cases, so most of the saving is run-to-run variation; what matters is that the fixes added no cost.");
 
   // ---------- 12. key findings ----------
   pres.addSection({ title: "Findings" });
@@ -332,7 +333,7 @@ async function icon(Comp, color) {
   const kf = [["Passing checks is not being right", "All 21 passed while three behaviors were wrong. Reading traces found them; each now has a check."],
     ["Move rules from the prompt into code", "The model knew the tie rule and still broke it once. Computed by code, the order can’t drift."],
     ["Every fix can have side effects", "Change 1 made narrow questions over-answer. Rerunning the neighbors caught it."],
-    ["Limits and next steps", "2–4 runs per case, one model, synthetic data. Next: run the planning-mode experiment; build inbox triage (T2) and follow-ups (T3)."]];
+    ["Limits and next steps", "1–4 runs per case (most cases once per condition), one model, synthetic data. Next: run the planning-mode experiment; build inbox triage (T2) and follow-ups (T3)."]];
   kf.forEach((k, i) => {
     const col = i % 2, row = Math.floor(i / 2), x = M + col * 6.15, y = 1.75 + row * 2.6;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 5.9, h: 2.3, rectRadius: 0.08, fill: { color: "263042" }, line: { color: "263042" }, objectName: "finding " + (i + 1) });
@@ -341,6 +342,27 @@ async function icon(Comp, color) {
     text(s, k[1], { x: x + 0.9, y: y + 0.95, w: 4.75, h: 1.2, fontSize: 15, color: "D9E8EA" });
   });
   s.addNotes("Close on the method: evaluate, read the traces even when everything passes, turn every finding into an automatic check, fix, and rerun the neighboring cases.");
+
+  // ---------- backup: design decisions (for Q&A) ----------
+  pres.addSection({ title: "Backup" });
+  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Backup" });
+  s.addText("Backup · design decisions", { placeholder: "title" });
+  const dec = [
+    [fa.FaCalculator, "Rules in code, not prompts", "check_plan verifies deadlines, work hours, meetings and shortfalls; now the ranking is computed by code too"],
+    [fa.FaRobot, "A planner subagent", "Own prompt and loop, two tools only; code re-checks its plan before the main agent sees it"],
+    [fa.FaUserShield, "A permission gate", "Reads run; create_event waits for the user; anything else is denied. Claims of prior approval change nothing"],
+    [fa.FaPlug, "Calendar behind MCP", "A separate server process with a time limit and fault switches for testing"],
+    [fa.FaLifeRing, "Degrade, don’t guess", "Calendar down: give an order of work and hours, never clock times that may clash"],
+    [fa.FaStream, "Trace everything", "JSONL spans with tokens and cost, keys redacted; a readable step view for analysis"],
+  ];
+  for (let i = 0; i < dec.length; i++) {
+    const col = i % 3, row = Math.floor(i / 3), x = M + col * 4.1, y = 1.55 + row * 2.6;
+    card(s, x, y, 3.85, 2.35, HEX.light, "decision " + (i + 1));
+    await iconCircle(s, dec[i][0], x + 0.3, y + 0.3, 0.62, HEX.teal, HEX.white);
+    text(s, dec[i][1], { x: x + 1.08, y: y + 0.36, w: 2.6, h: 0.55, fontSize: 17, bold: true, valign: "middle" });
+    text(s, dec[i][2], { x: x + 0.3, y: y + 1.1, w: 3.3, h: 1.15, fontSize: 14, color: C.text1 });
+  }
+  s.addNotes("The common thread: the LLM chooses what to do, but anything that must be correct (a plan's times, now the ranking) is computed or checked by plain code, and anything that changes the user's data needs their approval.");
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
