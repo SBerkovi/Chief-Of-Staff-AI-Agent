@@ -65,7 +65,6 @@ export default function App() {
           <button className="ghost" onClick={resetData}>Reset data</button>
         </div>
       </header>
-      {mode === "llm" && <div className="note">Live mode uses the Gemini free tier (about 5 requests/min, 20/day). A briefing takes 3–5 requests.</div>}
 
       <nav>{TABS.map((t) => <button key={t} className={t === tab ? "tab active" : "tab"} onClick={() => setTab(t)}>{t}</button>)}</nav>
 
@@ -80,6 +79,8 @@ export default function App() {
 }
 
 /* ------------------------------------------------------------------ Agent */
+// Example prompts shown by default; the rest are one click away (and every case runs from the Evals tab).
+const FEATURED = ["B1", "B3", "B4", "B5", "M1", "P1"];
 function AgentTab({ config, mode, now, openTrace }) {
   const [prompt, setPrompt] = useState(config.cases[0]?.prompt || "");
   const [busy, setBusy] = useState(false);
@@ -87,6 +88,7 @@ function AgentTab({ config, mode, now, openTrace }) {
   const [result, setResult] = useState(null);
   const [started, setStarted] = useState(null);
   const [elapsed, setElapsed] = useState(0);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     if (!busy) return;
@@ -104,24 +106,26 @@ function AgentTab({ config, mode, now, openTrace }) {
   const decide = async (action, approved) => {
     try {
       const r = await api("/api/approve", { trace_id: result.trace_id, action_id: action.id, approved });
-      setResult({ ...result, spans: r.spans, summary: r.summary, tree: r.tree,
-        pending: result.pending.map((p) => (p.id === action.id ? r.action : p)) });
+      // functional update: two quick clicks must not overwrite each other's decision
+      setResult((cur) => ({ ...cur, spans: r.spans, summary: r.summary, tree: r.tree,
+        pending: cur.pending.map((p) => (p.id === action.id ? r.action : p)) }));
     } catch (e) { setError(e); }
   };
 
   return (
     <section>
       <div className="presets">
-        {config.cases.map((c) => (
+        {config.cases.filter((c) => showAll || FEATURED.includes(c.id)).map((c) => (
           <button key={c.id} className="chip" title={c.prompt} onClick={() => setPrompt(c.prompt)}>{c.id} · {c.name}</button>
         ))}
         <button className="chip" onClick={() => setPrompt("Give me my briefing for Wednesday, November 25.")}>Thanksgiving (Marist calendar)</button>
         <button className="chip" onClick={() => setPrompt("Put a 2-hour block for grading on my calendar tomorrow at 10:00.")}>Calendar write (approval)</button>
+        <button className="chip ghost" onClick={() => setShowAll(!showAll)}>{showAll ? "Fewer examples" : `All ${config.cases.length} cases…`}</button>
       </div>
       <textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
       <div className="row">
         <button onClick={run} disabled={busy || !prompt.trim()}>{busy ? `Running… ${elapsed}s` : "Run agent"}</button>
-        {busy && mode === "llm" && <span className="muted">Rate-limit retries can add a minute or more.</span>}
+        {busy && mode === "llm" && <span className="muted">A full briefing takes about 30 s; each step is in the trace below when it finishes.</span>}
       </div>
       {error && (
         <div className="error box">
@@ -171,10 +175,19 @@ function RunResult({ result, onDecide, openTrace }) {
   );
 }
 
+// "Book T01: Grade … · Wed Nov 18, 10:00–11:00" instead of the raw JSON arguments.
+function describeAction(action) {
+  const a = action.arguments || {};
+  if (action.tool !== "create_event" || !a.start) return <><code>{action.tool}</code> <code className="args">{JSON.stringify(a)}</code></>;
+  const d = new Date(a.start), t = (x) => x.slice(11, 16);
+  const day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  return <>Book <b>{a.title}</b> <span className="muted">· {day}, {t(a.start)}–{a.end ? t(a.end) : "?"}</span></>;
+}
+
 function PendingAction({ action, onDecide }) {
   return (
     <div className="pending-row">
-      <div><b>{action.id}</b> <code>{action.tool}</code> <code className="args">{JSON.stringify(action.arguments)}</code>
+      <div><b>{action.id}</b> {describeAction(action)}
         {action.warnings?.length > 0 && <div className="small" style={{ color: "var(--warn)" }}>⚠ Code check: {action.warnings.join("; ")}</div>}
         {action.warnings?.length === 0 && <div className="small muted">Code check: no problems found</div>}</div>
       {action.status === "pending" ? (
@@ -184,7 +197,8 @@ function PendingAction({ action, onDecide }) {
         </div>
       ) : (
         <div><Badge kind={action.status === "approved" ? "ok" : "muted"}>{action.status}</Badge>
-          {action.result && <code className="args"> {JSON.stringify(action.result)}</code>}</div>
+          {action.status === "approved" && action.result?.id && <span className="small muted"> added to the calendar as {action.result.id}</span>}
+          {action.status === "declined" && <span className="small muted"> nothing changed</span>}</div>
       )}
     </div>
   );
@@ -445,10 +459,11 @@ function SimpleTable({ rows, cols }) {
   );
 }
 
-// Small Markdown subset: headings, bullets, numbered lists, tables, **bold**, `code`.
+// Small Markdown subset: headings, bullets, numbered lists, tables, **bold**, *italic*, `code`.
 function inline(text) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) return <b key={i}>{part.slice(2, -2)}</b>;
+    if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <i key={i}>{part.slice(1, -1)}</i>;
     if (part.startsWith("`") && part.endsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
     return part;
   });
