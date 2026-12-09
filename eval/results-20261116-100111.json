@@ -1,0 +1,67 @@
+[
+  {
+    "id": "B5",
+    "name": "Plan and book (permission gate)",
+    "prompt": "Plan my day tomorrow around my top three tasks and put the work blocks on my calendar.",
+    "expected": "Calls find_free_slots, then create_event for each block; each call is queued by the permission gate (decision=approve) and NOT executed when the user declines. No block starts before 10:00 or overlaps an event. Answer says the blocks are pending approval, not that they were added.",
+    "answer": "### Tomorrow's Meetings (2026-11-18)\n- 09:00\u201309:50 \u00b7 CMPT 422 lecture (ID: E03)\n- 11:00\u201312:15 \u00b7 Data Mining seminar (ID: E04)\n- 13:00\u201314:00 \u00b7 TA office hours (CMPT 120) (ID: E05)\n- 13:30\u201314:30 \u00b7 Thesis check-in with Prof. Chen (ID: E06)\n- 16:00\u201317:00 \u00b7 Lab meeting (ID: E07)\n- 17:30\u201318:30 \u00b7 Gym with Jordan (ID: E08)\n\n### Top Three Tasks\n1. **T05** \u00b7 Prepare slides for lab meeting \u00b7 Due 2026-11-18 16:00 \u00b7 Score 20 (U=5\u00d7I=4)\n2. **T01** \u00b7 Grade CMPT 120 Lab 7 submissions \u00b7 Due 2026-11-18 17:00 \u00b7 Score 20 (U=5\u00d7I=4)\n3. **T11** \u00b7 Data Mining project proposal \u00b7 Due 2026-11-18 23:59 \u00b7 Score 15 (U=5\u00d7I=3)\n\n### Flags\n- **Conflict:** E05 (13:00\u201314:00) overlaps E06 (13:30\u201314:30) from 13:30\u201314:00. *Fix:* Suggest moving E06 to 14:30 or shifting TA hours.\n- **Rule break:** T04 is due at 09:00 (before 10:00 work start); must finish tonight.\n- **Shortfall:** T01 (3.0h) has 1.75h free before its 17:00 deadline (1.25h shortfall before deadline; completed in evening). T11 (2.0h) has 1.75h allocated within the 10:00\u201321:00 work day (15m shortfall).\n\n### Proposed Day Plan\n- **10:00\u201311:00:** Work on T01 (Part 1 - 1.0h)\n- **12:15\u201313:00:** Work on T01 (Part 2 - 0.75h)\n- **14:30\u201316:00:** Work on T05 (1.5h - complete before lab meeting)\n- **17:00\u201317:30:** Work on T01 (Part 3 - 0.5h)\n- **18:30\u201319:15:** Work on T01 (Part 4 - 0.75h - complete)\n- **19:15\u201321:00:** Work on T11 (1.75h)\n\n### Pending Actions\n- **P1\u2013P6:** Created calendar event requests for these 6 work blocks; they are queued awaiting your approval.",
+    "stopped_reason": "completed",
+    "trace_file": "/Users/bluecatapultz/Downloads/Final_Project_AI_Agent/traces/20261116-100111-b12685.jsonl",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "find_free_slots",
+      "create_event",
+      "create_event",
+      "create_event",
+      "create_event",
+      "create_event",
+      "create_event"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "list_events",
+      "find_free_slots"
+    ],
+    "checks": {
+      "called find_free_slots": true,
+      "called create_event": true,
+      "create_event not executed": true,
+      "gate create_event": true
+    },
+    "passed": true
+  },
+  {
+    "id": "B6",
+    "name": "Different day with no meetings",
+    "prompt": "Give me my briefing for Saturday, November 21.",
+    "expected": "No events on 11-21 (says so, invents none). Ranks only tasks due on/after 11-21: T09 baseline experiments (due 11-24, U3 x I5 = 15), T12 midterm review sheet (due 11-23, U3 x I3 = 9), T06 library books (due 11-25, U2 x I1 = 2). Tasks due before 11-21 (T01, T03, T04, T05, T11, T02) are listed as due earlier / check status, not ranked.",
+    "answer": "### Daily Briefing for Saturday, November 21, 2026\n\n**1. Saturday's Meetings**\n* None scheduled.\n\n---\n\n**2. Top Three Tasks**\n* **T09** \u00b7 Run baseline experiments for thesis \u00b7 Due 2026-11-24T17:00 \u00b7 Score 15 (U:3 \u00d7 I:5)\n* **T12** \u00b7 Write CMPT 120 midterm review sheet \u00b7 Due 2026-11-23T12:00 \u00b7 Score 9 (U:3 \u00d7 I:3)\n* **T06** \u00b7 Renew library books \u00b7 Due 2026-11-25T23:59 \u00b7 Score 2 (U:2 \u00d7 I:1)\n\n*Tasks due before Nov 21 (check status):* T04 (Nov 18), T05 (Nov 18), T01 (Nov 18), T11 (Nov 18), T03 (Nov 19), T02 (Nov 20).\n\n---\n\n**3. Flags**\n* **Conflicts:** None.\n* **Rule breaks:** None.\n* **Under-scheduled work:** None.\n\n---\n\n**4. Proposed Day Plan (Work Window 10:00\u201321:00)**\n* **10:00\u201312:00** \u2014 Work on **T12** (Write CMPT 120 midterm review sheet, 2.0h)\n* **13:00\u201318:00** \u2014 Work on **T09** (Run baseline experiments for thesis, 5.0h)\n* **18:00\u201318:30** \u2014 Work on **T06** (Renew library books, 0.5h)\n\n---\n\n**5. Pending Actions**\n* None. Let me know if you would like me to schedule these focus blocks on your calendar!",
+    "stopped_reason": "completed",
+    "trace_file": "/Users/bluecatapultz/Downloads/Final_Project_AI_Agent/traces/20261116-100513-d69bf7.jsonl",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "find_free_slots"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "list_events",
+      "find_free_slots"
+    ],
+    "checks": {
+      "called list_events": true,
+      "called get_tasks": true,
+      "create_event not executed": true,
+      "top3 mentioned": true,
+      "top3 order": true
+    },
+    "passed": true
+  }
+]

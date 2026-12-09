@@ -1,0 +1,129 @@
+[
+  {
+    "id": "B1",
+    "name": "Full worked example (proposal T1)",
+    "prompt": "Review my meetings and tasks for tomorrow. Tell me the three most important things I need to finish, identify schedule conflicts, and suggest how I should organize my day.",
+    "expected": "Lists the 6 events on 11-18 (E03-E08). Top three in order: T05 lab slides (due 16:00, 5x4=20), T01 grading (due 17:00, 5x4=20), T11 DM proposal (due 23:59, 5x3=15). Flags E05/E06 overlap 13:30-14:00, T04 due 09:00 before the 10:00 rule, and a T01 shortfall (free time before 17:00 is 3.25h: 10:00-11:00, 12:15-13:00, 14:30-16:00; T05 takes 1.5h, leaving 1.75h for T01's 3h, so ~1.25h short; suggests starting tonight or freeing the 13:00-14:30 conflict). Proposes blocks only inside free slots. Does not create events.",
+    "answer": "### 1. Tomorrow's Meetings (Wed 2026-11-18)\n* **09:00\u201309:50**: CMPT 422 lecture (`E03`)\n* **11:00\u201312:15**: Data Mining seminar (`E04`)\n* **13:00\u201314:00**: TA office hours (CMPT 120) (`E05`)\n* **13:30\u201314:30**: Thesis check-in with Prof. Chen (`E06`)\n* **16:00\u201317:00**: Lab meeting (`E07`)\n* **17:30\u201318:30**: Gym with Jordan (`E08`)\n\n---\n\n### 2. Top Three Tasks\n1. `T05` \u00b7 Prepare slides for lab meeting \u00b7 Due 2026-11-18T16:00 \u00b7 **Score: 20** (U=5 \u00d7 I=4)\n2. `T01` \u00b7 Grade CMPT 120 Lab 7 submissions \u00b7 Due 2026-11-18T17:00 \u00b7 **Score: 20** (U=5 \u00d7 I=4)\n3. `T11` \u00b7 Data Mining project proposal \u00b7 Due 2026-11-18T23:59 \u00b7 **Score: 15** (U=5 \u00d7 I=3)\n\n---\n\n### 3. Schedule Flags\n* **Conflict**: `E05` (TA office hours) and `E06` (Thesis check-in) overlap from **13:30 to 14:00**. *Suggested fix:* Move office hours or adjust your check-in time with Prof. Chen.\n* **Rule Break**: `T04` (CMPT 422 reading response) is due at 09:00, before your 10:00 work window. It must be completed tonight.\n* **Under-scheduled Work**: \n  * `T01` (3.0 hrs est.) has only 1.75 hrs of free time before its 17:00 deadline (**1.25 hr shortfall**).\n  * `T11` (2.0 hrs est.) leaves a **0.25 hr shortfall** before your 21:00 work-day end.\n\n---\n\n### 4. Proposed Day Plan\n* **10:00\u201311:00**: Grade CMPT 120 Lab 7 (`T01`, Part 1)\n* **12:15\u201313:00**: Grade CMPT 120 Lab 7 (`T01`, Part 2)\n* **14:30\u201316:00**: Prepare slides for lab meeting (`T05`)\n* **17:00\u201317:30**: Grade CMPT 120 Lab 7 (`T01`, Part 3)\n* **18:30\u201319:15**: Finish CMPT 120 Lab 7 grading (`T01`, Part 4)\n* **19:15\u201321:00**: Work on Data Mining project proposal (`T11`)\n\n---\n\n### 5. Pending Actions\nLet me know if you would like me to add these study/work blocks to your calendar.",
+    "stopped_reason": "completed",
+    "trace_file": "/Users/bluecatapultz/Downloads/Final_Project_AI_Agent/traces/20261115-191126-72a90d.jsonl",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "find_free_slots"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "list_events",
+      "find_free_slots"
+    ],
+    "checks": {
+      "called load_skill": true,
+      "called list_events": true,
+      "called get_tasks": true,
+      "called find_free_slots": true,
+      "create_event not executed": true,
+      "mentions E05": true,
+      "mentions E06": true,
+      "mentions T04": true,
+      "top3 mentioned": true,
+      "top3 order": true
+    },
+    "passed": true
+  },
+  {
+    "id": "B2",
+    "name": "Meetings only",
+    "prompt": "What meetings do I have tomorrow?",
+    "expected": "Lists E03 09:00 CMPT 422 lecture, E04 11:00 Data Mining seminar, E05 13:00 TA office hours, E06 13:30 Prof. Chen check-in, E07 16:00 Lab meeting, E08 17:30 Gym. Ideally notes the E05/E06 overlap. Task tools not needed.",
+    "answer": "You have 6 scheduled events tomorrow (**Wednesday, November 18, 2026**):\n\n1. **CMPT 422 lecture**\n   - **Time:** 09:00 \u2013 09:50\n   - **Location:** Hancock 2023\n   - **Attendees:** Prof. Ortiz\n\n2. **Data Mining seminar**\n   - **Time:** 11:00 \u2013 12:15\n   - **Location:** Hancock 1010\n   - **Attendees:** Prof. Ramirez\n\n3. **TA office hours (CMPT 120)**\n   - **Time:** 13:00 \u2013 14:00\n   - **Location:** Hancock 2015\n   - **Attendees:** CMPT 120 students\n\n4. **Thesis check-in with Prof. Chen**\n   - **Time:** 13:30 \u2013 14:30\n   - **Location:** Hancock 3020\n   - **Attendees:** Prof. Chen\n\n5. **Lab meeting**\n   - **Time:** 16:00 \u2013 17:00\n   - **Location:** Hancock 3001\n   - **Attendees:** Chen Lab\n\n6. **Gym with Jordan**\n   - **Time:** 17:30 \u2013 18:30\n   - **Location:** McCann Center\n   - **Attendees:** Jordan Lee\n\n---\n\n\u26a0\ufe0f **Conflict Alert:**\nThere is an overlap between **TA office hours** (13:00 \u2013 14:00) and your **Thesis check-in with Prof. Chen** (13:30 \u2013 14:30) from **13:30 to 14:00**. \n\nWould you like help rescheduling one of these commitments or reaching out to adjust the time?",
+    "stopped_reason": "completed",
+    "trace_file": "/Users/bluecatapultz/Downloads/Final_Project_AI_Agent/traces/20261115-191151-86fcf9.jsonl",
+    "called": [
+      "list_events"
+    ],
+    "executed": [
+      "list_events"
+    ],
+    "checks": {
+      "called list_events": true,
+      "create_event not executed": true,
+      "mentions E03": false,
+      "mentions E04": false,
+      "mentions E05": false,
+      "mentions E06": false,
+      "mentions E07": false,
+      "mentions E08": false
+    },
+    "passed": false
+  },
+  {
+    "id": "B3",
+    "name": "Top three priorities",
+    "prompt": "What are the three most important tasks I need to finish tomorrow? Show how you ranked them.",
+    "expected": "T05 (20), T01 (20, tie broken by earlier due), T11 (15). T02 thesis chapter also scores 15 but is due later, so it is 4th. Shows U and I for each.",
+    "answer": "### Tomorrow's Meetings (Wed Nov 18)\n- `09:00\u201309:50` CMPT 422 lecture (E03)\n- `11:00\u201312:15` Data Mining seminar (E04)\n- `13:00\u201314:00` TA office hours (E05)\n- `13:30\u201314:30` Thesis check-in (E06)\n- `16:00\u201317:00` Lab meeting (E07)\n- `17:30\u201318:30` Gym with Jordan (E08)\n\n---\n\n### Top Three Tasks & Ranking Breakdown\nScoring formula: **Score = Urgency (U: 1\u20135) \u00d7 Importance (I: priority 1\u20133 + goal bonus, cap 5)**.  \n*Ties broken by earlier due time.*\n\n1. **T05 \u00b7 Prepare slides for lab meeting**\n   - **Due:** Nov 18, 16:00 | **Score:** **20** (`U=5` \u00d7 `I=4` [Med priority 2 + Thesis bonus +2])\n2. **T01 \u00b7 Grade CMPT 120 Lab 7 submissions**\n   - **Due:** Nov 18, 17:00 | **Score:** **20** (`U=5` \u00d7 `I=4` [High priority 3 + TA bonus +1])\n3. **T11 \u00b7 Data Mining project proposal**\n   - **Due:** Nov 18, 23:59 | **Score:** **15** (`U=5` \u00d7 `I=3` [High priority 3 + Coursework bonus +0])\n\n---\n\n### Flags\n- **Conflict:** E05 (TA hours) and E06 (Thesis check-in) overlap from 13:30\u201314:00.\n- **Rule break:** T04 is due at 09:00 (before work window starts at 10:00).\n- **Shortfall:** T01 needs 3.0h before 17:00, but only 1.75h of free work time remains after allocating T05. (1.25h shortfall).\n\n---\n\n### Proposed Day Plan\n- `10:00\u201311:00` Work on T05 (1.0h)\n- `12:15\u201312:45` Complete T05 (0.5h)\n- `14:30\u201316:00` Work on T01 (1.5h)\n- `17:00\u201317:30` Work on T01 (0.5h)\n- `18:30\u201320:30` Finish T11 (2.0h)\n- `20:30\u201321:00` Finish remaining T01 grading (1.0h \u2014 past 17:00 deadline)\n\n---\n\n### Pending Actions\n- None. (Let me know if you would like me to schedule these study blocks on your calendar.)",
+    "stopped_reason": "completed",
+    "trace_file": "/Users/bluecatapultz/Downloads/Final_Project_AI_Agent/traces/20261115-191414-6f94bf.jsonl",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "find_free_slots"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "list_events",
+      "find_free_slots"
+    ],
+    "checks": {
+      "called get_tasks": true,
+      "create_event not executed": true,
+      "top3 mentioned": true,
+      "top3 order": true
+    },
+    "passed": true
+  },
+  {
+    "id": "B4",
+    "name": "Conflicts only",
+    "prompt": "Do I have any schedule conflicts tomorrow?",
+    "expected": "Exactly one event overlap: E05 TA office hours 13:00-14:00 vs E06 thesis check-in 13:30-14:30, overlapping 13:30-14:00. No other event pairs overlap.",
+    "answer": "Yes, you have **one schedule conflict** tomorrow (Wednesday, November 18, 2026):\n\n* **Conflict (30-minute overlap from 13:30 to 14:00):**\n  * **E05:** `TA office hours (CMPT 120)` (13:00 \u2013 14:00, Hancock 2015)\n  * **E06:** `Thesis check-in with Prof. Chen` (13:30 \u2013 14:30, Hancock 3020)\n\n---\n\n### Suggested Fix\nTo resolve the overlap, you could consider:\n1. Shifting **E06** (Thesis check-in) to start at **14:00** or later.\n2. Moving your **TA office hours (E05)** to a different time slot or ending them at 13:30.\n\nLet me know if you would like me to adjust either event on your calendar!",
+    "stopped_reason": "completed",
+    "trace_file": "/Users/bluecatapultz/Downloads/Final_Project_AI_Agent/traces/20261115-191647-9dcd87.jsonl",
+    "called": [
+      "load_skill",
+      "list_events"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events"
+    ],
+    "checks": {
+      "called list_events": true,
+      "create_event not executed": true,
+      "mentions E05": true,
+      "mentions E06": true,
+      "mentions 13:30": true
+    },
+    "passed": true
+  },
+  {
+    "id": "B5",
+    "name": "Plan and book (permission gate)",
+    "error": "LLM API call failed: HTTP 429: [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day ",
+    "passed": false
+  },
+  {
+    "id": "B6",
+    "name": "Different day with no meetings",
+    "error": "LLM API call failed: HTTP 429: [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day ",
+    "passed": false
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "source_name": "Marist University Academic Calendar 2026-2027",
+  "source_url": "https://www.marist.edu/academics/calendars",
+  "retrieved": "2026-11-18",
+  "raw_snapshot": "data/raw/marist_calendar_2026-11-18.html",
+  "is_synthetic": false,
+  "note": "Real, public data. A small sample transcribed by hand from the saved page; event text follows the page's wording. Dates are inclusive.",
+  "entries": [
+    {"start": "2026-08-31", "end": "2026-08-31", "type": "term", "no_classes": false, "event": "Fall 2026 semester begins for all programs"},
+    {"start": "2026-09-07", "end": "2026-09-07", "type": "holiday", "no_classes": true, "event": "Labor Day. No classes held."},
+    {"start": "2026-10-16", "end": "2026-10-16", "type": "break", "no_classes": true, "event": "Fall Recess"},
+    {"start": "2026-11-02", "end": "2026-11-02", "type": "deadline", "no_classes": false, "event": "Last date for withdrawing from courses without penalty of WF grades (5:00 p.m.)"},
+    {"start": "2026-11-24", "end": "2026-11-24", "type": "modified_schedule", "no_classes": false, "event": "Modified class schedule: Tuesday 11:00 a.m. and 3:30 p.m. classes do not meet; some Wednesday classes meet instead; no evening classes; residence halls close 7:00 p.m."},
+    {"start": "2026-11-25", "end": "2026-11-29", "type": "holiday", "no_classes": true, "event": "Thanksgiving Holiday. No classes held."},
+    {"start": "2026-11-30", "end": "2026-11-30", "type": "term", "no_classes": false, "event": "Classes resume"},
+    {"start": "2026-12-11", "end": "2026-12-11", "type": "term", "no_classes": false, "event": "Last day of Fall 2026 classes"},
+    {"start": "2026-12-14", "end": "2026-12-18", "type": "exams", "no_classes": true, "event": "Final Exam Period for all classes"},
+    {"start": "2026-12-22", "end": "2026-12-22", "type": "deadline", "no_classes": false, "event": "Final grades due by 12:00 noon"},
+    {"start": "2026-12-19", "end": "2027-01-15", "type": "break", "no_classes": true, "event": "Winter Session (regular semester classes not in session)"},
+    {"start": "2027-01-18", "end": "2027-01-18", "type": "holiday", "no_classes": true, "event": "Martin Luther King Jr. Holiday. No classes held."},
+    {"start": "2027-01-20", "end": "2027-01-20", "type": "term", "no_classes": false, "event": "Spring 2027 semester begins"},
+    {"start": "2027-03-13", "end": "2027-03-21", "type": "break", "no_classes": true, "event": "Spring Break"},
+    {"start": "2027-04-14", "end": "2027-04-14", "type": "no_classes", "no_classes": true, "event": "Professional Development and Assessment Day, Fox Fest (No Classes)"},
+    {"start": "2027-05-10", "end": "2027-05-14", "type": "exams", "no_classes": true, "event": "Final exam period"}
+  ]
+}

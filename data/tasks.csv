@@ -1,0 +1,13 @@
+id,title,course,goal_tag,due,est_hours,priority,status,is_synthetic
+T01,Grade CMPT 120 Lab 7 submissions,CMPT 120,ta,2026-11-18T17:00,3.0,high,open,true
+T02,Draft thesis literature-review chapter for Prof. Chen,Thesis,thesis,2026-11-20T17:00,6.0,high,open,true
+T03,Data Mining HW4,Data Mining,coursework,2026-11-19T23:59,4.0,medium,open,true
+T04,CMPT 422 reading response,CMPT 422,coursework,2026-11-18T09:00,1.0,low,open,true
+T05,Prepare slides for lab meeting,Thesis,thesis,2026-11-18T16:00,1.5,medium,open,true
+T06,Renew library books,Personal,admin,2026-11-25T23:59,0.25,low,open,true
+T07,Submit conference travel form,Thesis,admin,2026-11-30T17:00,0.5,low,open,true
+T08,Confirm TA section swap with Maya,CMPT 120,ta,2026-11-16T17:00,0.25,medium,done,true
+T09,Run baseline experiments for thesis,Thesis,thesis,2026-11-24T17:00,5.0,high,open,true
+T10,Update CV,Personal,admin,2026-12-05T23:59,1.0,low,open,true
+T11,Data Mining project proposal,Data Mining,coursework,2026-11-18T23:59,2.0,high,open,true
+T12,Write CMPT 120 midterm review sheet,CMPT 120,ta,2026-11-23T12:00,2.0,medium,open,true

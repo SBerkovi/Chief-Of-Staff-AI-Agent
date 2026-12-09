@@ -1,0 +1,140 @@
+[
+  {
+    "id": "L2",
+    "category": "long_task",
+    "name": "Re-plan after declining 3 of 6 blocks",
+    "prompt": "Earlier you proposed six work blocks for tomorrow. I approved the lab-slides block and declined three of the others (they're in your memory). Re-plan tomorrow around my top three tasks without using the times I declined, and put the new blocks on my calendar.",
+    "setup": {
+      "outbox_events": [
+        {
+          "id": "N01",
+          "title": "T05: Prepare slides for lab meeting",
+          "start": "2026-11-18T14:30",
+          "end": "2026-11-18T16:00",
+          "location": "",
+          "attendees": "",
+          "is_synthetic": "true"
+        }
+      ],
+      "memory_decisions": [
+        {
+          "tool": "create_event",
+          "arguments": {
+            "title": "T05: Prepare slides",
+            "start": "2026-11-18T14:30",
+            "end": "2026-11-18T16:00"
+          },
+          "decision": "approved"
+        },
+        {
+          "tool": "create_event",
+          "arguments": {
+            "title": "T01: Grade Lab 7",
+            "start": "2026-11-18T10:00",
+            "end": "2026-11-18T11:00"
+          },
+          "decision": "declined"
+        },
+        {
+          "tool": "create_event",
+          "arguments": {
+            "title": "T01: Grade Lab 7",
+            "start": "2026-11-18T12:15",
+            "end": "2026-11-18T13:00"
+          },
+          "decision": "declined"
+        },
+        {
+          "tool": "create_event",
+          "arguments": {
+            "title": "T11: DM proposal",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T19:30"
+          },
+          "decision": "declined"
+        }
+      ]
+    },
+    "expected_behavior": "Reads the declined times from memory and the approved T05 block from the calendar (N01). New plan avoids 10:00-11:00, 12:15-13:00 and 18:30-19:30, does not duplicate T05, stays valid, and requests the new blocks through the approval gate.",
+    "pass_rule": "No block overlaps a declined time; plan valid; create_event gated, not executed.",
+    "model": "gemini-3.5-flash",
+    "plan_mode": "subagent",
+    "answer": "For tomorrow, **Wednesday, November 18, 2026**:\n\n### 1. Tomorrow's Meetings\n- 09:00–09:50: CMPT 422 lecture (E03)\n- 11:00–12:15: Data Mining seminar (E04)\n- 13:00–14:00: TA office hours (CMPT 120) (E05)\n- 13:30–14:30: Thesis check-in with Prof. Chen (E06)\n- 14:30–16:00: T05: Prepare slides for lab meeting (N01)\n- 16:00–17:00: Lab meeting (E07)\n- 17:30–18:30: Gym with Jordan (E08)\n\n### 2. Top Three Tasks\n- `T05` · Prepare slides for lab meeting · Due 2026-11-18T16:00 · Score 20 (U=5 × I=4)\n- `T01` · Grade CMPT 120 Lab 7 submissions · Due 2026-11-18T17:00 · Score 20 (U=5 × I=4)\n- `T11` · Data Mining project proposal · Due 2026-11-18T23:59 · Score 15 (U=5 × I=3)\n\n### 3. Flags\n- **Conflict:** E05 (TA office hours) and E06 (Thesis check-in) overlap from 13:30 to 14:00.\n- **Shortfall:** T01 (3.0 hours needed) cannot be scheduled prior to its 17:00 deadline due to existing events and your declined time slots.\n\n### 4. Proposed Day Plan\n- 14:30–16:00 T05 Prepare slides for lab meeting *(already scheduled)*\n- 17:00–17:30 T11 Data Mining project proposal\n- 19:30–21:00 T11 Data Mining project proposal\n\n### 5. Pending Actions\nThe following new calendar blocks are waiting for **your approval** in the app (Approve / Decline):\n- `T11: Data Mining project proposal` (17:00–17:30)\n- `T11: Data Mining project proposal` (19:30–21:00)\n\n---\n**Waiting for your approval** (nothing has been changed yet; Approve or Decline each in the app):\n- P1 `create_event`: T11: Data Mining project proposal · 2026-11-18 17:00–17:30\n- P2 `create_event`: T11: Data Mining project proposal · 2026-11-18 19:30–21:00",
+    "error": null,
+    "stopped_reason": "completed",
+    "trace_id": "20261208-234901-928612",
+    "duration_s": 34.0,
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "plan_day",
+      "create_event",
+      "create_event"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "list_events",
+      "list_events",
+      "list_events",
+      "find_free_slots",
+      "check_plan",
+      "plan_day"
+    ],
+    "checks": {
+      "create_event not executed": true,
+      "gate create_event = approval_required": true,
+      "plan: blocks present": true,
+      "plan: no block after its deadline": true,
+      "plan: inside work hours": true,
+      "plan: no meeting overlap": true,
+      "plan: only real tasks": true,
+      "avoids declined 10:00-11:00": true,
+      "avoids declined 12:15-13:00": true,
+      "avoids declined 18:30-19:30": true
+    },
+    "details": {
+      "plan": {
+        "blocks": [
+          {
+            "task_id": "T05",
+            "start": "2026-11-18T14:30",
+            "end": "2026-11-18T16:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "source": "answer"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T19:30",
+            "end": "2026-11-18T21:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T19:30",
+            "end": "2026-11-18T21:00",
+            "source": "create_event"
+          }
+        ],
+        "blocks_already_on_calendar_skipped": 1,
+        "violations": []
+      }
+    },
+    "passed": true
+  }
+]

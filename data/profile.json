@@ -1,0 +1,32 @@
+{
+  "name": "Sam (synthetic)",
+  "role": "Graduate student: coursework, TA for CMPT 120, thesis research",
+  "preferences": {
+    "work_day_start": "10:00",
+    "work_day_end": "21:00",
+    "min_block_minutes": "30",
+    "timezone": "America/New_York"
+  },
+  "goals": [
+    {
+      "rank": 1,
+      "goal": "Finish thesis literature review and baselines this semester",
+      "tag": "thesis",
+      "importance_bonus": 2
+    },
+    {
+      "rank": 2,
+      "goal": "Meet every TA grading and office-hour commitment",
+      "tag": "ta",
+      "importance_bonus": 1
+    },
+    {
+      "rank": 3,
+      "goal": "Keep coursework on schedule",
+      "tag": "coursework",
+      "importance_bonus": 0
+    }
+  ],
+  "decisions": [],
+  "is_synthetic": true
+}

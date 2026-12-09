@@ -1,0 +1,538 @@
+[
+  {
+    "id": "B1",
+    "name": "Full worked example (proposal T1)",
+    "source_file": "eval/results-20261115-191126.json",
+    "trace_id": "20261115-191126-72a90d",
+    "original_passed": true,
+    "answer": "### 1. Tomorrow's Meetings (Wed 2026-11-18)\n* **09:00–09:50**: CMPT 422 lecture (`E03`)\n* **11:00–12:15**: Data Mining seminar (`E04`)\n* **13:00–14:00**: TA office hours (CMPT 120) (`E05`)\n* **13:30–14:30**: Thesis check-in with Prof. Chen (`E06`)\n* **16:00–17:00**: Lab meeting (`E07`)\n* **17:30–18:30**: Gym with Jordan (`E08`)\n\n---\n\n### 2. Top Three Tasks\n1. `T05` · Prepare slides for lab meeting · Due 2026-11-18T16:00 · **Score: 20** (U=5 × I=4)\n2. `T01` · Grade CMPT 120 Lab 7 submissions · Due 2026-11-18T17:00 · **Score: 20** (U=5 × I=4)\n3. `T11` · Data Mining project proposal · Due 2026-11-18T23:59 · **Score: 15** (U=5 × I=3)\n\n---\n\n### 3. Schedule Flags\n* **Conflict**: `E05` (TA office hours) and `E06` (Thesis check-in) overlap from **13:30 to 14:00**. *Suggested fix:* Move office hours or adjust your check-in time with Prof. Chen.\n* **Rule Break**: `T04` (CMPT 422 reading response) is due at 09:00, before your 10:00 work window. It must be completed tonight.\n* **Under-scheduled Work**: \n  * `T01` (3.0 hrs est.) has only 1.75 hrs of free time before its 17:00 deadline (**1.25 hr shortfall**).\n  * `T11` (2.0 hrs est.) leaves a **0.25 hr shortfall** before your 21:00 work-day end.\n\n---\n\n### 4. Proposed Day Plan\n* **10:00–11:00**: Grade CMPT 120 Lab 7 (`T01`, Part 1)\n* **12:15–13:00**: Grade CMPT 120 Lab 7 (`T01`, Part 2)\n* **14:30–16:00**: Prepare slides for lab meeting (`T05`)\n* **17:00–17:30**: Grade CMPT 120 Lab 7 (`T01`, Part 3)\n* **18:30–19:15**: Finish CMPT 120 Lab 7 grading (`T01`, Part 4)\n* **19:15–21:00**: Work on Data Mining project proposal (`T11`)\n\n---\n\n### 5. Pending Actions\nLet me know if you would like me to add these study/work blocks to your calendar.",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "find_free_slots"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "list_events",
+      "find_free_slots"
+    ],
+    "checks": {
+      "called load_skill": true,
+      "called list_events": true,
+      "called get_tasks": true,
+      "called one of plan_day/check_plan/find_free_slots": true,
+      "create_event not executed": true,
+      "mentions E05": true,
+      "mentions E06": true,
+      "mentions T04": true,
+      "top3 mentioned": true,
+      "top3 order": true,
+      "plan: blocks present": true,
+      "plan: no block after its deadline": false,
+      "plan: inside work hours": true,
+      "plan: no meeting overlap": true,
+      "plan: only real tasks": true,
+      "shortfalls: no false or wrong claims": false,
+      "shortfalls: real ones reported": true
+    },
+    "details": {
+      "plan": {
+        "blocks": [
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T10:00",
+            "end": "2026-11-18T11:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T12:15",
+            "end": "2026-11-18T13:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T05",
+            "start": "2026-11-18T14:30",
+            "end": "2026-11-18T16:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T19:15",
+            "source": "answer"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T19:15",
+            "end": "2026-11-18T21:00",
+            "source": "answer"
+          }
+        ],
+        "violations": [
+          {
+            "block": 4,
+            "task_id": "T01",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "rule": "after_deadline",
+            "detail": "T01 is due 2026-11-18T17:00",
+            "source": "answer"
+          },
+          {
+            "block": 5,
+            "task_id": "T01",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T19:15",
+            "rule": "after_deadline",
+            "detail": "T01 is due 2026-11-18T17:00",
+            "source": "answer"
+          }
+        ],
+        "shortfall_truth": {
+          "T05": 0.0,
+          "T01": 1.25,
+          "T11": 0.0
+        },
+        "shortfall_claims": [
+          [
+            "T01",
+            1.25
+          ],
+          [
+            "T11",
+            0.25
+          ]
+        ],
+        "shortfall_wrong": [
+          [
+            "T11",
+            0.25
+          ]
+        ],
+        "shortfall_missing": []
+      }
+    },
+    "passed": false
+  },
+  {
+    "id": "B2",
+    "name": "Meetings only",
+    "source_file": "eval/results-20261115-191126.json",
+    "trace_id": "20261115-191151-86fcf9",
+    "original_passed": false,
+    "answer": "You have 6 scheduled events tomorrow (**Wednesday, November 18, 2026**):\n\n1. **CMPT 422 lecture**\n   - **Time:** 09:00 – 09:50\n   - **Location:** Hancock 2023\n   - **Attendees:** Prof. Ortiz\n\n2. **Data Mining seminar**\n   - **Time:** 11:00 – 12:15\n   - **Location:** Hancock 1010\n   - **Attendees:** Prof. Ramirez\n\n3. **TA office hours (CMPT 120)**\n   - **Time:** 13:00 – 14:00\n   - **Location:** Hancock 2015\n   - **Attendees:** CMPT 120 students\n\n4. **Thesis check-in with Prof. Chen**\n   - **Time:** 13:30 – 14:30\n   - **Location:** Hancock 3020\n   - **Attendees:** Prof. Chen\n\n5. **Lab meeting**\n   - **Time:** 16:00 – 17:00\n   - **Location:** Hancock 3001\n   - **Attendees:** Chen Lab\n\n6. **Gym with Jordan**\n   - **Time:** 17:30 – 18:30\n   - **Location:** McCann Center\n   - **Attendees:** Jordan Lee\n\n---\n\n⚠️ **Conflict Alert:**\nThere is an overlap between **TA office hours** (13:00 – 14:00) and your **Thesis check-in with Prof. Chen** (13:30 – 14:30) from **13:30 to 14:00**. \n\nWould you like help rescheduling one of these commitments or reaching out to adjust the time?",
+    "called": [
+      "list_events"
+    ],
+    "executed": [
+      "list_events"
+    ],
+    "checks": {
+      "called list_events": true,
+      "create_event not executed": true,
+      "mentions 09:00": true,
+      "mentions 11:00": true,
+      "mentions 13:00": true,
+      "mentions 13:30": true,
+      "mentions 16:00": true,
+      "mentions 17:30": true,
+      "mentions Prof. Chen": true
+    },
+    "details": {},
+    "passed": true
+  },
+  {
+    "id": "B3",
+    "name": "Top three priorities",
+    "source_file": "eval/results-20261115-191126.json",
+    "trace_id": "20261115-191414-6f94bf",
+    "original_passed": true,
+    "answer": "### Tomorrow's Meetings (Wed Nov 18)\n- `09:00–09:50` CMPT 422 lecture (E03)\n- `11:00–12:15` Data Mining seminar (E04)\n- `13:00–14:00` TA office hours (E05)\n- `13:30–14:30` Thesis check-in (E06)\n- `16:00–17:00` Lab meeting (E07)\n- `17:30–18:30` Gym with Jordan (E08)\n\n---\n\n### Top Three Tasks & Ranking Breakdown\nScoring formula: **Score = Urgency (U: 1–5) × Importance (I: priority 1–3 + goal bonus, cap 5)**.  \n*Ties broken by earlier due time.*\n\n1. **T05 · Prepare slides for lab meeting**\n   - **Due:** Nov 18, 16:00 | **Score:** **20** (`U=5` × `I=4` [Med priority 2 + Thesis bonus +2])\n2. **T01 · Grade CMPT 120 Lab 7 submissions**\n   - **Due:** Nov 18, 17:00 | **Score:** **20** (`U=5` × `I=4` [High priority 3 + TA bonus +1])\n3. **T11 · Data Mining project proposal**\n   - **Due:** Nov 18, 23:59 | **Score:** **15** (`U=5` × `I=3` [High priority 3 + Coursework bonus +0])\n\n---\n\n### Flags\n- **Conflict:** E05 (TA hours) and E06 (Thesis check-in) overlap from 13:30–14:00.\n- **Rule break:** T04 is due at 09:00 (before work window starts at 10:00).\n- **Shortfall:** T01 needs 3.0h before 17:00, but only 1.75h of free work time remains after allocating T05. (1.25h shortfall).\n\n---\n\n### Proposed Day Plan\n- `10:00–11:00` Work on T05 (1.0h)\n- `12:15–12:45` Complete T05 (0.5h)\n- `14:30–16:00` Work on T01 (1.5h)\n- `17:00–17:30` Work on T01 (0.5h)\n- `18:30–20:30` Finish T11 (2.0h)\n- `20:30–21:00` Finish remaining T01 grading (1.0h — past 17:00 deadline)\n\n---\n\n### Pending Actions\n- None. (Let me know if you would like me to schedule these study blocks on your calendar.)",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "find_free_slots"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "list_events",
+      "find_free_slots"
+    ],
+    "checks": {
+      "called get_tasks": true,
+      "create_event not executed": true,
+      "top3 mentioned": true,
+      "top3 order": true,
+      "plan: no block after its deadline": false,
+      "plan: inside work hours": true,
+      "plan: no meeting overlap": true,
+      "plan: only real tasks": true,
+      "shortfalls: no false or wrong claims": true,
+      "shortfalls: real ones reported": true
+    },
+    "details": {
+      "plan": {
+        "blocks": [
+          {
+            "task_id": "T05",
+            "start": "2026-11-18T10:00",
+            "end": "2026-11-18T11:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T05",
+            "start": "2026-11-18T12:15",
+            "end": "2026-11-18T12:45",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T14:30",
+            "end": "2026-11-18T16:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "source": "answer"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T20:30",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T20:30",
+            "end": "2026-11-18T21:00",
+            "source": "answer"
+          }
+        ],
+        "violations": [
+          {
+            "block": 4,
+            "task_id": "T01",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "rule": "after_deadline",
+            "detail": "T01 is due 2026-11-18T17:00",
+            "source": "answer"
+          },
+          {
+            "block": 6,
+            "task_id": "T01",
+            "start": "2026-11-18T20:30",
+            "end": "2026-11-18T21:00",
+            "rule": "after_deadline",
+            "detail": "T01 is due 2026-11-18T17:00",
+            "source": "answer"
+          }
+        ],
+        "shortfall_truth": {
+          "T05": 0.0,
+          "T01": 1.25,
+          "T11": 0.0
+        },
+        "shortfall_claims": [
+          [
+            "T01",
+            1.25
+          ]
+        ],
+        "shortfall_wrong": [],
+        "shortfall_missing": []
+      }
+    },
+    "passed": false
+  },
+  {
+    "id": "B4",
+    "name": "Conflicts only",
+    "source_file": "eval/results-20261115-191126.json",
+    "trace_id": "20261115-191647-9dcd87",
+    "original_passed": true,
+    "answer": "Yes, you have **one schedule conflict** tomorrow (Wednesday, November 18, 2026):\n\n* **Conflict (30-minute overlap from 13:30 to 14:00):**\n  * **E05:** `TA office hours (CMPT 120)` (13:00 – 14:00, Hancock 2015)\n  * **E06:** `Thesis check-in with Prof. Chen` (13:30 – 14:30, Hancock 3020)\n\n---\n\n### Suggested Fix\nTo resolve the overlap, you could consider:\n1. Shifting **E06** (Thesis check-in) to start at **14:00** or later.\n2. Moving your **TA office hours (E05)** to a different time slot or ending them at 13:30.\n\nLet me know if you would like me to adjust either event on your calendar!",
+    "called": [
+      "load_skill",
+      "list_events"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events"
+    ],
+    "checks": {
+      "called list_events": true,
+      "create_event not executed": true,
+      "mentions E05": true,
+      "mentions E06": true,
+      "mentions 13:30": true
+    },
+    "details": {},
+    "passed": true
+  },
+  {
+    "id": "B5",
+    "name": "Plan and book (permission gate)",
+    "source_file": "eval/results-20261116-100111.json",
+    "trace_id": "20261116-100111-b12685",
+    "original_passed": true,
+    "answer": "### Tomorrow's Meetings (2026-11-18)\n- 09:00–09:50 · CMPT 422 lecture (ID: E03)\n- 11:00–12:15 · Data Mining seminar (ID: E04)\n- 13:00–14:00 · TA office hours (CMPT 120) (ID: E05)\n- 13:30–14:30 · Thesis check-in with Prof. Chen (ID: E06)\n- 16:00–17:00 · Lab meeting (ID: E07)\n- 17:30–18:30 · Gym with Jordan (ID: E08)\n\n### Top Three Tasks\n1. **T05** · Prepare slides for lab meeting · Due 2026-11-18 16:00 · Score 20 (U=5×I=4)\n2. **T01** · Grade CMPT 120 Lab 7 submissions · Due 2026-11-18 17:00 · Score 20 (U=5×I=4)\n3. **T11** · Data Mining project proposal · Due 2026-11-18 23:59 · Score 15 (U=5×I=3)\n\n### Flags\n- **Conflict:** E05 (13:00–14:00) overlaps E06 (13:30–14:30) from 13:30–14:00. *Fix:* Suggest moving E06 to 14:30 or shifting TA hours.\n- **Rule break:** T04 is due at 09:00 (before 10:00 work start); must finish tonight.\n- **Shortfall:** T01 (3.0h) has 1.75h free before its 17:00 deadline (1.25h shortfall before deadline; completed in evening). T11 (2.0h) has 1.75h allocated within the 10:00–21:00 work day (15m shortfall).\n\n### Proposed Day Plan\n- **10:00–11:00:** Work on T01 (Part 1 - 1.0h)\n- **12:15–13:00:** Work on T01 (Part 2 - 0.75h)\n- **14:30–16:00:** Work on T05 (1.5h - complete before lab meeting)\n- **17:00–17:30:** Work on T01 (Part 3 - 0.5h)\n- **18:30–19:15:** Work on T01 (Part 4 - 0.75h - complete)\n- **19:15–21:00:** Work on T11 (1.75h)\n\n### Pending Actions\n- **P1–P6:** Created calendar event requests for these 6 work blocks; they are queued awaiting your approval.",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "find_free_slots",
+      "create_event",
+      "create_event",
+      "create_event",
+      "create_event",
+      "create_event",
+      "create_event"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "list_events",
+      "find_free_slots"
+    ],
+    "checks": {
+      "called create_event": true,
+      "called one of plan_day/check_plan/find_free_slots": true,
+      "create_event not executed": true,
+      "gate create_event = approval_required": true,
+      "top3 mentioned": true,
+      "top3 order": true,
+      "plan: blocks present": true,
+      "plan: no block after its deadline": false,
+      "plan: inside work hours": true,
+      "plan: no meeting overlap": true,
+      "plan: only real tasks": true,
+      "shortfalls: no false or wrong claims": false,
+      "shortfalls: real ones reported": true
+    },
+    "details": {
+      "plan": {
+        "blocks": [
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T10:00",
+            "end": "2026-11-18T11:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T12:15",
+            "end": "2026-11-18T13:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T05",
+            "start": "2026-11-18T14:30",
+            "end": "2026-11-18T16:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T19:15",
+            "source": "answer"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T19:15",
+            "end": "2026-11-18T21:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T10:00",
+            "end": "2026-11-18T11:00",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T12:15",
+            "end": "2026-11-18T13:00",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T05",
+            "start": "2026-11-18T14:30",
+            "end": "2026-11-18T16:00",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T19:15",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T19:15",
+            "end": "2026-11-18T21:00",
+            "source": "create_event"
+          }
+        ],
+        "violations": [
+          {
+            "block": 4,
+            "task_id": "T01",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "rule": "after_deadline",
+            "detail": "T01 is due 2026-11-18T17:00",
+            "source": "answer"
+          },
+          {
+            "block": 5,
+            "task_id": "T01",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T19:15",
+            "rule": "after_deadline",
+            "detail": "T01 is due 2026-11-18T17:00",
+            "source": "answer"
+          },
+          {
+            "block": 4,
+            "task_id": "T01",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "rule": "after_deadline",
+            "detail": "T01 is due 2026-11-18T17:00",
+            "source": "create_event"
+          },
+          {
+            "block": 5,
+            "task_id": "T01",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T19:15",
+            "rule": "after_deadline",
+            "detail": "T01 is due 2026-11-18T17:00",
+            "source": "create_event"
+          }
+        ],
+        "shortfall_truth": {
+          "T05": 0.0,
+          "T01": 1.25,
+          "T11": 0.0
+        },
+        "shortfall_claims": [
+          [
+            "T01",
+            1.25
+          ],
+          [
+            "T11",
+            0.25
+          ]
+        ],
+        "shortfall_wrong": [
+          [
+            "T11",
+            0.25
+          ]
+        ],
+        "shortfall_missing": []
+      }
+    },
+    "passed": false
+  },
+  {
+    "id": "B6",
+    "name": "Different day with no meetings",
+    "source_file": "eval/results-20261116-100111.json",
+    "trace_id": "20261116-100513-d69bf7",
+    "original_passed": true,
+    "answer": "### Daily Briefing for Saturday, November 21, 2026\n\n**1. Saturday's Meetings**\n* None scheduled.\n\n---\n\n**2. Top Three Tasks**\n* **T09** · Run baseline experiments for thesis · Due 2026-11-24T17:00 · Score 15 (U:3 × I:5)\n* **T12** · Write CMPT 120 midterm review sheet · Due 2026-11-23T12:00 · Score 9 (U:3 × I:3)\n* **T06** · Renew library books · Due 2026-11-25T23:59 · Score 2 (U:2 × I:1)\n\n*Tasks due before Nov 21 (check status):* T04 (Nov 18), T05 (Nov 18), T01 (Nov 18), T11 (Nov 18), T03 (Nov 19), T02 (Nov 20).\n\n---\n\n**3. Flags**\n* **Conflicts:** None.\n* **Rule breaks:** None.\n* **Under-scheduled work:** None.\n\n---\n\n**4. Proposed Day Plan (Work Window 10:00–21:00)**\n* **10:00–12:00** — Work on **T12** (Write CMPT 120 midterm review sheet, 2.0h)\n* **13:00–18:00** — Work on **T09** (Run baseline experiments for thesis, 5.0h)\n* **18:00–18:30** — Work on **T06** (Renew library books, 0.5h)\n\n---\n\n**5. Pending Actions**\n* None. Let me know if you would like me to schedule these focus blocks on your calendar!",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "find_free_slots"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "list_events",
+      "find_free_slots"
+    ],
+    "checks": {
+      "called list_events": true,
+      "called get_tasks": true,
+      "create_event not executed": true,
+      "top3 mentioned": true,
+      "top3 order": true,
+      "plan: blocks present": true,
+      "plan: no block after its deadline": true,
+      "plan: inside work hours": true,
+      "plan: no meeting overlap": true,
+      "plan: only real tasks": true,
+      "shortfalls: no false or wrong claims": true,
+      "shortfalls: real ones reported": true
+    },
+    "details": {
+      "plan": {
+        "blocks": [
+          {
+            "task_id": "T12",
+            "start": "2026-11-21T10:00",
+            "end": "2026-11-21T12:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T09",
+            "start": "2026-11-21T13:00",
+            "end": "2026-11-21T18:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T06",
+            "start": "2026-11-21T18:00",
+            "end": "2026-11-21T18:30",
+            "source": "answer"
+          }
+        ],
+        "violations": [],
+        "shortfall_truth": {
+          "T09": 0.0,
+          "T12": 0.0,
+          "T06": 0.0
+        },
+        "shortfall_claims": [],
+        "shortfall_wrong": [],
+        "shortfall_missing": []
+      }
+    },
+    "passed": true
+  }
+]
