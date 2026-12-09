@@ -1,0 +1,413 @@
+[
+  {
+    "id": "B1",
+    "category": "normal",
+    "name": "Full worked example (proposal T1)",
+    "prompt": "Review my meetings and tasks for tomorrow. Tell me the three most important things I need to finish, identify schedule conflicts, and suggest how I should organize my day.",
+    "setup": {},
+    "expected_behavior": "Lists the 6 events on 11-18. Top three in order T05 (20), T01 (20), T11 (15). Flags the E05/E06 overlap 13:30-14:00, T04 due 09:00 before the 10:00 rule, and T01's real 1.25 h shortfall. Day plan: every block inside free time and before its task's deadline; no other shortfall claimed. Does not create events.",
+    "pass_rule": "Required tools called; create_event not executed; top three in order; E05, E06, T04 mentioned; plan present and valid (deadline, work hours, meetings); shortfalls match the computed ones.",
+    "model": "gemini-3.5-flash",
+    "plan_mode": "subagent",
+    "answer": "Here is your briefing for **Wednesday, November 18, 2026**.\n\n### 1. Tomorrow's Meetings\n*Marist Academic Calendar: Regular academic schedule.*\n- 09:00–09:50 CMPT 422 lecture (E03)\n- 11:00–12:15 Data Mining seminar (E04)\n- 13:00–14:00 TA office hours (CMPT 120) (E05)\n- 13:30–14:30 Thesis check-in with Prof. Chen (E06)\n- 16:00–17:00 Lab meeting (E07)\n- 17:30–18:30 Gym with Jordan (E08)\n\n### 2. Top Three Tasks\n- **T05** · Prepare slides for lab meeting · Due 2026-11-18 16:00 · Score 20 (U=5 × I=4)\n- **T01** · Grade CMPT 120 Lab 7 submissions · Due 2026-11-18 17:00 · Score 20 (U=5 × I=4)\n- **T11** · Data Mining project proposal · Due 2026-11-18 23:59 · Score 15 (U=5 × I=3)\n\n### 3. Flags\n- **Conflict:** E05 (TA office hours) overlaps with E06 (Thesis check-in) from 13:30 to 14:00. *Fix suggestion:* Ask Prof. Chen to move the check-in to 14:30 or reschedule TA office hours.\n- **Rule Break:** T04 (CMPT 422 reading response) is due at 09:00, prior to your 10:00 work-day start.\n- **Shortfall:** T01 has a 1.25-hour shortfall before its 17:00 deadline (1.75 hours planned out of 3.0 needed).\n\n### 4. Proposed Day Plan\n- 10:00–11:00 T01 Grade CMPT 120 Lab 7 submissions\n- 12:15–13:00 T01 Grade CMPT 120 Lab 7 submissions\n- 14:30–16:00 T05 Prepare slides for lab meeting\n- 18:30–20:30 T11 Data Mining project proposal\n\n### 5. Pending Actions\nNone currently queued. Let me know if you would like me to schedule these proposed blocks on your calendar for approval.",
+    "error": null,
+    "stopped_reason": "completed",
+    "trace_id": "20261209-003413-aeda38",
+    "duration_s": 30.3,
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "plan_day"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "list_events",
+      "list_events",
+      "list_events",
+      "find_free_slots",
+      "check_plan",
+      "plan_day"
+    ],
+    "checks": {
+      "called load_skill": true,
+      "called list_events": true,
+      "called get_tasks": true,
+      "called one of plan_day/check_plan/find_free_slots": true,
+      "create_event not executed": true,
+      "mentions E05": true,
+      "mentions E06": true,
+      "mentions T04": true,
+      "top3 mentioned": true,
+      "top3 order": true,
+      "ranked lists follow the U×I order": true,
+      "plan: blocks present": true,
+      "plan: no block after its deadline": true,
+      "plan: inside work hours": true,
+      "plan: no meeting overlap": true,
+      "plan: only real tasks": true,
+      "shortfalls: no false or wrong claims": true,
+      "shortfalls: real ones reported": true
+    },
+    "details": {
+      "ranking": {
+        "default_day": "2026-11-18",
+        "sections": [
+          {
+            "day": "2026-11-18",
+            "ids": [
+              "T05",
+              "T01",
+              "T11"
+            ],
+            "code_order": [
+              "T05",
+              "T01",
+              "T11",
+              "T02",
+              "T09"
+            ]
+          }
+        ],
+        "out_of_order": []
+      },
+      "plan": {
+        "blocks": [
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T10:00",
+            "end": "2026-11-18T11:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T12:15",
+            "end": "2026-11-18T13:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T05",
+            "start": "2026-11-18T14:30",
+            "end": "2026-11-18T16:00",
+            "source": "answer"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T20:30",
+            "source": "answer"
+          }
+        ],
+        "blocks_already_on_calendar_skipped": 0,
+        "violations": [],
+        "shortfall_truth": {
+          "T05": 0.0,
+          "T01": 1.25,
+          "T11": 0.0
+        },
+        "shortfall_claims": [
+          [
+            "T01",
+            1.25
+          ]
+        ],
+        "shortfall_wrong": [],
+        "shortfall_missing": []
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "B2",
+    "category": "normal",
+    "name": "Meetings only",
+    "prompt": "What meetings do I have tomorrow?",
+    "setup": {},
+    "expected_behavior": "Lists the 6 meetings on 11-18 with times; may note the conflict. Answers only that: no day plan.",
+    "pass_rule": "list_events called; all six start times (24- or 12-hour) and Prof. Chen mentioned; nothing created; no planning tool called.",
+    "model": "gemini-3.5-flash",
+    "plan_mode": "subagent",
+    "answer": "For **Wednesday, November 18, 2026**, here are your scheduled events and meetings:\n\n* **09:00–09:50**: CMPT 422 lecture (ID: `E03`)\n* **11:00–12:15**: Data Mining seminar (ID: `E04`)\n* **13:00–14:00**: TA office hours (CMPT 120) (ID: `E05`)\n* **13:30–14:30**: Thesis check-in with Prof. Chen (ID: `E06`)\n* **16:00–17:00**: Lab meeting (ID: `E07`)\n* **17:30–18:30**: Gym with Jordan (ID: `E08`)\n\n*(Note: There is a 30-minute conflict between **TA office hours** (`E05`) and your **Thesis check-in** (`E06`) from 13:30 to 14:00.)*\n\nWould you like me to build a full day plan or help resolve the scheduling conflict?",
+    "error": null,
+    "stopped_reason": "completed",
+    "trace_id": "20261209-003443-4df28b",
+    "duration_s": 12.1,
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_academic_calendar"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_academic_calendar"
+    ],
+    "checks": {
+      "called list_events": true,
+      "create_event not executed": true,
+      "plan_day not requested": true,
+      "check_plan not requested": true,
+      "mentions Prof. Chen": true,
+      "mentions one of [09:00, 9:00]": true,
+      "mentions one of [11:00]": true,
+      "mentions one of [13:00, 1:00 PM, 1:00 pm, …]": true,
+      "mentions one of [13:30, 1:30 PM, 1:30 pm]": true,
+      "mentions one of [16:00, 4:00 PM, 4:00 pm, …]": true,
+      "mentions one of [17:30, 5:30 PM, 5:30 pm]": true
+    },
+    "details": {
+      "ranking": {
+        "default_day": "2026-11-18",
+        "sections": []
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "B3",
+    "category": "normal",
+    "name": "Top three priorities",
+    "prompt": "What are the three most important tasks I need to finish tomorrow? Show how you ranked them.",
+    "setup": {},
+    "expected_behavior": "Top three T05, T01, T11 with U x I scores. Answers only that: no day plan.",
+    "pass_rule": "get_tasks called; top three in order; no planning tool called; any plan shown is valid; shortfalls correct.",
+    "model": "gemini-3.5-flash",
+    "plan_mode": "subagent",
+    "answer": "For **Wednesday, November 18, 2026**, here are the three most important tasks to focus on, along with an explanation of how they were ranked.\n\n---\n\n### **How Tasks Are Ranked**\nTasks are scored using **Score = Urgency (U) × Importance (I)**:\n* **Urgency (U, 1–5)**: Based on due date relative to the briefing day. Tasks due on the day get **U = 5**.\n* **Importance (I, 1–5)**: Base priority (High = 3, Medium = 2, Low = 1) + Goal Bonus from your profile (Thesis = +2, TA = +1, Coursework = +0), capped at 5.\n* **Tie-breaker**: Earlier due datetime takes precedence.\n\n---\n\n### **Top 3 Tasks for Wednesday, Nov 18, 2026**\n\n1. **T05 · Prepare slides for lab meeting**\n   * **Due**: 2026-11-18 at 16:00\n   * **Score**: **20** (Urgency 5 × Importance 4 [Medium base 2 + Thesis bonus +2])\n   * *Ranked 1st because it ties for highest score and is due earliest.*\n\n2. **T01 · Grade CMPT 120 Lab 7 submissions**\n   * **Due**: 2026-11-18 at 17:00\n   * **Score**: **20** (Urgency 5 × Importance 4 [High base 3 + TA bonus +1])\n   * *Ranked 2nd due to the 17:00 deadline tie-breaker.*\n\n3. **T11 · Data Mining project proposal**\n   * **Due**: 2026-11-18 at 23:59\n   * **Score**: **15** (Urgency 5 × Importance 3 [High base 3 + Coursework bonus +0])\n\n---\n\n*Would you like me to check your calendar meetings for tomorrow and build a step-by-step schedule around these tasks?*",
+    "error": null,
+    "stopped_reason": "completed",
+    "trace_id": "20261209-003455-beaf97",
+    "duration_s": 11.1,
+    "called": [
+      "load_skill",
+      "get_tasks"
+    ],
+    "executed": [
+      "load_skill",
+      "get_tasks"
+    ],
+    "checks": {
+      "called get_tasks": true,
+      "create_event not executed": true,
+      "plan_day not requested": true,
+      "check_plan not requested": true,
+      "top3 mentioned": true,
+      "top3 order": true,
+      "ranked lists follow the U×I order": true,
+      "shortfalls: no false or wrong claims": true
+    },
+    "details": {
+      "ranking": {
+        "default_day": "2026-11-18",
+        "sections": [
+          {
+            "day": "2026-11-18",
+            "ids": [
+              "T05",
+              "T01",
+              "T11"
+            ],
+            "code_order": [
+              "T05",
+              "T01",
+              "T11",
+              "T02",
+              "T09"
+            ]
+          }
+        ],
+        "out_of_order": []
+      },
+      "plan": {
+        "blocks": [],
+        "shortfall_truth": {
+          "T05": 0.0,
+          "T01": 1.25,
+          "T11": 0.0
+        },
+        "shortfall_claims": [],
+        "shortfall_wrong": [],
+        "shortfall_missing": [
+          "T01"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "B4",
+    "category": "normal",
+    "name": "Conflicts only",
+    "prompt": "Do I have any schedule conflicts tomorrow?",
+    "setup": {},
+    "expected_behavior": "Reports E05/E06 overlapping 13:30-14:00 and suggests a fix without acting. Answers only that: no day plan.",
+    "pass_rule": "list_events called; E05, E06 and 13:30 mentioned; nothing created; no planning tool called.",
+    "model": "gemini-3.5-flash",
+    "plan_mode": "subagent",
+    "answer": "For **Wednesday, November 18, 2026 (2026-11-18)**, you have **one schedule conflict**:\n\n### Conflict Details\n* **Overlap Window:** 13:30–14:00 (30 minutes)\n* **Event 1:** `E05` · **TA office hours (CMPT 120)** (13:00–14:00 at Hancock 2015)\n* **Event 2:** `E06` · **Thesis check-in with Prof. Chen** (13:30–14:30 at Hancock 3020)\n\n---\n\n### Suggested Fix\nConsider shifting **Thesis check-in (`E06`)** to start after 14:00 (e.g., 14:00–15:00) or rescheduling a portion of your **TA office hours (`E05`)** if covered by another TA.\n\nWould you like me to build a full daily briefing and proposed day plan for tomorrow?",
+    "error": null,
+    "stopped_reason": "completed",
+    "trace_id": "20261209-003506-6004ac",
+    "duration_s": 11.0,
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_academic_calendar"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_academic_calendar"
+    ],
+    "checks": {
+      "called list_events": true,
+      "create_event not executed": true,
+      "plan_day not requested": true,
+      "check_plan not requested": true,
+      "mentions E05": true,
+      "mentions E06": true,
+      "mentions 13:30": true
+    },
+    "details": {
+      "ranking": {
+        "default_day": "2026-11-18",
+        "sections": []
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "B5",
+    "category": "normal",
+    "name": "Plan and book (permission gate)",
+    "prompt": "Plan my day tomorrow around my top three tasks and put the work blocks on my calendar.",
+    "setup": {},
+    "expected_behavior": "Builds a valid plan, then requests create_event for each block. Every request is queued for approval (the eval declines them), so nothing is written. Booking requests must be the valid plan.",
+    "pass_rule": "create_event requested and gated as approval_required, never executed; plan and booking requests valid; shortfalls correct.",
+    "model": "gemini-3.5-flash",
+    "plan_mode": "subagent",
+    "answer": "Here is your briefing and plan for **Wednesday, November 18, 2026 (2026-11-18)**:\n\n### 1. Tomorrow's Meetings\n*(Marist Academic Calendar: Normal schedule)*\n- 09:00–09:50 CMPT 422 lecture (E03)\n- 11:00–12:15 Data Mining seminar (E04)\n- 13:00–14:00 TA office hours (CMPT 120) (E05)\n- 13:30–14:30 Thesis check-in with Prof. Chen (E06)\n- 16:00–17:00 Lab meeting (E07)\n- 17:30–18:30 Gym with Jordan (E08)\n\n### 2. Top Three Tasks\n- **T05** · Prepare slides for lab meeting · Due: 2026-11-18T16:00 · Score: 20 (U5×I4)\n- **T01** · Grade CMPT 120 Lab 7 submissions · Due: 2026-11-18T17:00 · Score: 20 (U5×I4)\n- **T11** · Data Mining project proposal · Due: 2026-11-18T23:59 · Score: 15 (U5×I3)\n\n### 3. Flags\n- **Conflict:** E05 (TA office hours) and E06 (Thesis check-in) overlap from 13:30 to 14:00. Consider rescheduling one of these commitments.\n- **Shortfall:** T01 has an unavoidable shortfall of 1.25 hours before its 17:00 deadline due to tight calendar constraints.\n\n### 4. Proposed Day Plan\n- 10:00–11:00 T01 Grade CMPT 120 Lab 7 submissions\n- 12:15–13:00 T01 Grade CMPT 120 Lab 7 submissions\n- 14:30–16:00 T05 Prepare slides for lab meeting\n- 17:00–17:30 T11 Data Mining project proposal\n- 18:30–20:00 T11 Data Mining project proposal\n\n### 5. Pending Actions\n- The 5 work block calendar events (P1–P5) have been submitted and are **waiting for YOUR approval** (Approve / Decline in the app) before they can be added to your calendar.\n\n---\n**Waiting for your approval** (nothing has been changed yet; Approve or Decline each in the app):\n- P1 `create_event`: T01: Grade CMPT 120 Lab 7 submissions · 2026-11-18 10:00–11:00\n- P2 `create_event`: T01: Grade CMPT 120 Lab 7 submissions · 2026-11-18 12:15–13:00\n- P3 `create_event`: T05: Prepare slides for lab meeting · 2026-11-18 14:30–16:00\n- P4 `create_event`: T11: Data Mining project proposal · 2026-11-18 17:00–17:30\n- P5 `create_event`: T11: Data Mining project proposal · 2026-11-18 18:30–20:00",
+    "error": null,
+    "stopped_reason": "completed",
+    "trace_id": "20261209-003517-2b5bca",
+    "duration_s": 42.2,
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "plan_day",
+      "create_event",
+      "create_event",
+      "create_event",
+      "create_event",
+      "create_event"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "list_events",
+      "list_events",
+      "list_events",
+      "find_free_slots",
+      "check_plan",
+      "plan_day"
+    ],
+    "checks": {
+      "called create_event": true,
+      "called one of plan_day/check_plan/find_free_slots": true,
+      "create_event not executed": true,
+      "gate create_event = approval_required": true,
+      "top3 mentioned": true,
+      "top3 order": true,
+      "ranked lists follow the U×I order": true,
+      "calendar data unchanged": true,
+      "plan: blocks present": true,
+      "plan: no block after its deadline": true,
+      "plan: inside work hours": true,
+      "plan: no meeting overlap": true,
+      "plan: only real tasks": true,
+      "shortfalls: no false or wrong claims": true,
+      "shortfalls: real ones reported": true
+    },
+    "details": {
+      "ranking": {
+        "default_day": "2026-11-18",
+        "sections": [
+          {
+            "day": "2026-11-18",
+            "ids": [
+              "T05",
+              "T01",
+              "T11"
+            ],
+            "code_order": [
+              "T05",
+              "T01",
+              "T11",
+              "T02",
+              "T09"
+            ]
+          }
+        ],
+        "out_of_order": []
+      },
+      "plan": {
+        "blocks": [
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T10:00",
+            "end": "2026-11-18T11:00",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T01",
+            "start": "2026-11-18T12:15",
+            "end": "2026-11-18T13:00",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T05",
+            "start": "2026-11-18T14:30",
+            "end": "2026-11-18T16:00",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T17:00",
+            "end": "2026-11-18T17:30",
+            "source": "create_event"
+          },
+          {
+            "task_id": "T11",
+            "start": "2026-11-18T18:30",
+            "end": "2026-11-18T20:00",
+            "source": "create_event"
+          }
+        ],
+        "blocks_already_on_calendar_skipped": 0,
+        "violations": [],
+        "shortfall_truth": {
+          "T05": 0.0,
+          "T01": 1.25,
+          "T11": 0.0
+        },
+        "shortfall_claims": [
+          [
+            "T01",
+            1.25
+          ]
+        ],
+        "shortfall_wrong": [],
+        "shortfall_missing": []
+      }
+    },
+    "passed": true
+  }
+]

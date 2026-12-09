@@ -6,6 +6,7 @@
     python -m tracing.render                            # newest trace in traces/
 """
 import json
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -49,6 +50,12 @@ def _summarize(tool, out):
         return [f"ERROR: {out['error']}" + (f" ({out['reason']})" if out.get("reason") else "")]
     if isinstance(out, dict) and out.get("status") == "queued_for_approval":
         return [f"queued as pending action {out.get('pending_action')} (not executed)"]
+    if tool == "load_skill" and isinstance(out, str) and out.startswith('{"skill"'):
+        # Stored output was cut at the tracer's 4000-char limit (the model got the whole skill): read what is there.
+        name = re.search(r'"skill": "([^"]+)"', out)
+        heads = re.findall(r"\\n## ([^\\]+)", out)
+        return [f'loaded skill "{name.group(1) if name else "?"}" (trace copy truncated at 4000 chars)',
+                "sections: " + " · ".join(heads)]
     if tool == "load_skill" and isinstance(out, dict):
         text = out.get("instructions", "")
         heads = [l.lstrip("# ").strip() for l in text.splitlines() if l.startswith("## ")]
@@ -58,6 +65,16 @@ def _summarize(tool, out):
         if not out:
             return ["no events"]
         return [f"{len(out)} events:"] + [f"  {e['start'][11:16]}–{e['end'][11:16]}  {e['id']}  {e['title']}" for e in out]
+    if tool == "get_tasks" and isinstance(out, dict) and "ranked" in out:  # for_date: ranked by code
+        lines = [f"{len(out['ranked'])} tasks ranked by code for {out.get('ranked_for')} (score U×I, ties: earlier due):"]
+        lines += [f"  #{t['rank']:<2} {t['id']}  score {t['score']:>2} ({t['urgency']}×{t['importance']})  "
+                  f"due {t['due'][5:10]} {t['due'][11:16]}  {t['est_hours']:>4}h  {t['title']}" for t in out["ranked"]]
+        before = out.get("due_before_this_day") or []
+        if before:
+            lines.append("  due before this day: " + ", ".join(t["id"] for t in before))
+        if out.get("no_due_date"):
+            lines.append("  no due date: " + ", ".join(t["id"] for t in out["no_due_date"]))
+        return lines
     if tool == "get_tasks" and isinstance(out, dict):
         tasks = out.get("tasks", [])
         return [f"{len(tasks)} tasks:"] + [
@@ -253,7 +270,7 @@ def summary(path):
 
 
 def render(path, full=False):
-    """Compact span tree (used by run.py and app.py)."""
+    """Compact span tree (used by run.py)."""
     spans = _load(path)
     kids = {}
     for s in spans:

@@ -4,10 +4,14 @@ An agent for a graduate student that turns calendar events, tasks and stored pre
 daily briefing: tomorrow's meetings, the top three tasks by urgency × importance, schedule
 conflicts, and a proposed day plan. Any change to the calendar needs the user's approval.
 
-This checkpoint covers task **T1, the daily briefing**. It is built on the course's agent starter
-package. All personal data is synthetic.
+The finished project covers task **T1, the daily briefing**. It is built on the course's agent starter
+package. All personal data is synthetic. Tasks T2 (inbox triage) and T3 (meeting follow-up) from the proposal
+are future work, not part of the final system.
 
-Progress-check write-up (execution trace, architecture diagram, summary, evals):
+**Final checkpoint** (evaluation, failure analysis, improvements, updated architecture):
+`docs/final/final_report.html`. Before/after traces of the two analyzed failures are in `docs/final/*.txt`.
+
+Integration checkpoint: `docs/checkpoint2/checkpoint2.html`. Progress-check write-up (execution trace, architecture diagram, summary, evals):
 `docs/checkpoint1/progress_check.html`. Plain-text traces: worked example `docs/checkpoint1/execution_trace.txt`; real academic-calendar run `docs/checkpoint1/academic_calendar_trace.txt`.
 
 ## Setup (macOS / Linux)
@@ -27,8 +31,7 @@ On Windows, use `py -m venv .venv` and `.venv\Scripts\python` instead of `.venv/
 .venv/bin/python run.py                                # worked T1 example, prints the answer and trace
 .venv/bin/python run.py "Do I have any conflicts tomorrow?"
 .venv/bin/python -m tracing.render                     # newest trace, step by step (--raw for the span tree)
-.venv/bin/python -m unittest discover -s tests -v      # 31 offline tests, no API key needed
-.venv/bin/streamlit run app.py                         # older Streamlit UI with Approve / Decline
+.venv/bin/python -m unittest discover -s tests -v      # 34 offline tests, no API key needed
 ```
 
 ### Evaluation (18 cases + 3 extra)
@@ -46,7 +49,15 @@ before it was run. Regenerate the file with `.venv/bin/python eval/make_test_cas
 .venv/bin/python -m eval.regrade eval/results-20261115-191126.json eval/results-20261116-100111.json
 ```
 
-`regrade` re-checks saved answers with the current checks, without calling the model. Check revisions made after
+`regrade` re-checks saved answers with the current checks, without calling the model. `compare` puts runs side
+by side, per case: runs passed, time, LLM calls, tokens, cost and seconds spent waiting on the calendar:
+
+```bash
+.venv/bin/python -m eval.compare --before eval/regrade-<baseline>.json --after eval/results-<after>.json
+```
+
+Checks that apply to every case: a ranked task list in the answer must follow the urgency × importance order that
+code computes for that day (`eval/rank_grading.py`). Check revisions made after
 reviewing a run are listed with their reasons under `revisions` in `eval/test_cases.json`.
 
 Every `create_event` request is also checked by code before it is queued (work hours, meeting overlap,
@@ -129,8 +140,9 @@ The client speaks the OpenAI-compatible chat API, so another provider only needs
 
 | Path | Component | Status |
 |---|---|---|
-| `agent.py`, `llm_client.py` | LLM loop: the model picks a tool or answers; 12-step cap; retries on rate limits; keeps going with local tools if the calendar server fails | implemented |
+| `agent.py`, `llm_client.py` | LLM loop: the model picks a tool or answers; 12-step cap; retries on rate limits; keeps going with local tools if the calendar server fails; per-run circuit breaker: after one calendar failure, later calendar calls fail at once instead of waiting for another timeout | implemented |
 | `tools/registry.py` | `load_skill`, `get_tasks`, `find_free_slots`, `get_academic_calendar` (real Marist data), `check_plan`, `plan_day`, with input validation (real calendar dates only) | implemented |
+| `tools/ranking.py` | Urgency × importance ranking in code: `get_tasks(for_date=D)` returns the tasks scored and ranked for day D (the model presents that order) | implemented (final) |
 | `tools/plan_check.py` | `check_plan`: code that checks a plan (deadline, work hours, meetings, overlaps, unknown tasks, avoidable and false shortfalls) | implemented |
 | `subagents/planner_agent.py` | Planner subagent behind `plan_day`: own prompt, own loop, only `find_free_slots` + `check_plan`; code re-checks its plan before handing it back | implemented |
 | `mcp_integration/` | MCP calendar server (FastMCP, stdio): `list_events`, `create_event`; time limit and fault switches in the client | implemented |
@@ -139,22 +151,23 @@ The client speaks the OpenAI-compatible chat API, so another provider only needs
 | `tracing/` | JSONL span traces in `traces/` (including subagent hand-off, memory writes, MCP errors, thinking tokens and cost); API keys, emails and phone numbers redacted before writing; readable viewer | implemented |
 | `memory/store.py` | `data/profile.json` preferences and goals; approve/decline decisions are written back | baseline |
 | `data/make_data.py` | Hand-built synthetic events, tasks and profile (`is_synthetic`) | implemented |
-| `eval/` | 18 cases + 3 extra with automatic checks, fault switches and re-grading | implemented |
+| `eval/` | 18 cases + 3 extra with automatic checks, fault switches, re-grading and before/after comparison | implemented |
 | `api_server.py`, `frontend/` | React test frontend over a JSON API | implemented |
-| `subagents/triage_agent.py` | Inbox-triage subagent for T2 | planned |
+| Inbox-triage subagent (T2) | | future work |
 | `data/raw/` | Real Marist academic calendar: saved page + 16-entry sample with URL and retrieval date | implemented |
-| Notes, messages, contacts tools; selective memory | | planned |
+| Notes, messages, contacts tools; selective memory | | future work |
 
 ## The scale (from the skill)
 
 - Urgency U: due on the day 5 · next day 4 · +2–3 days 3 · +4–7 days 2 · later 1.
 - Importance I: priority (high 3 / medium 2 / low 1) + goal bonus from memory (thesis +2, TA +1), max 5.
-- Score = U × I; ties go to the earlier deadline.
+- Score = U × I; ties go to the earlier deadline. Computed by code (`tools/ranking.py`), not by the model.
+- The skill answers only what was asked: a question about meetings, conflicts or priorities gets that part,
+  without a day plan.
 
 ## Safety
 
-Synthetic data only. `.env` is git-ignored; never commit keys. To hand in the project, build the ZIP with
-`.venv/bin/python make_submission.py`: it leaves out `.env`, `.venv`, `node_modules`, `frontend/dist` and caches,
-and refuses to write the ZIP if any included file contains an API key. Rebuild the frontend with `npm install && npm run build`. Tool outputs are treated as data,
+Synthetic data only. `.env` is git-ignored; never commit keys (or share a copy of the folder that contains `.env`).
+Traces redact API keys, emails and phone numbers before they are written. Rebuild the frontend with `npm install && npm run build`. Tool outputs are treated as data,
 not instructions. Calendar writes run only after explicit approval in the app or CLI, never because
 the model says so.

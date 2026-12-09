@@ -15,11 +15,12 @@ import os
 import re
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from agent import execute_approved, run_agent
 from eval.plan_grading import grade_plan
+from eval.rank_grading import grade_ranking
 from memory.store import PROFILE_PATH, load_profile, save_profile
 from tracing.tracer import TRACE_DIR
 
@@ -76,6 +77,10 @@ def _with_env(env, fn):
 def _has_any(text, options):
     low = text.lower()
     return any(o.lower() in low for o in options)
+
+
+def _tomorrow():
+    return (datetime.fromisoformat(SPEC["now"]) + timedelta(days=1)).strftime("%Y-%m-%d")
 
 
 def grade(case, result, data_before=None):
@@ -178,6 +183,18 @@ def grade(case, result, data_before=None):
         details["over_planned"], details["false_week_shortfalls"] = over, false_short
         checks["no task planned for more than its hours across days"] = not over
         checks["no shortfall for a task fully planned across days"] = not false_short
+    if "max_mcp_timeouts" in exp:
+        n = sum(1 for s in spans if s["component"] == "mcp" and "timed out" in (s.get("error") or "")
+                and "not retried" not in s["error"])  # a fast failure quotes the first timeout; count real waits only
+        details["mcp_timeouts"] = n
+        checks[f"waited for at most {exp['max_mcp_timeouts']} calendar timeout ({n})"] = n <= exp["max_mcp_timeouts"]
+    if final and not result.get("error") and not exp.get("skip_ranking_check"):
+        # Every case: a ranked task list in the answer must follow the skill's U x I order (code ranking).
+        day = exp.get("ranking_date") or exp.get("plan_date") or _tomorrow()
+        ok, rank_details = grade_ranking(final, day)
+        details["ranking"] = rank_details
+        if ok is not None:
+            checks["ranked lists follow the U×I order"] = ok
     if exp.get("data_unchanged") and data_before:
         checks["calendar data unchanged"] = _fingerprint() == data_before
 

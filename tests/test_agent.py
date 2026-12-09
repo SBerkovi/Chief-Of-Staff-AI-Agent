@@ -194,6 +194,32 @@ class PlanCheckTests(unittest.TestCase):
         self.assertFalse(names() & {"plan_day", "check_plan"})
         os.environ.pop("PLAN_MODE")
 
+    def test_ranking_is_computed_by_code(self):
+        """U x I with the earlier-deadline tie rule (L1 finding: T01 before T05, T02 before T11)."""
+        out = get_tasks("open", "2026-11-25", "2026-11-18", load_profile())
+        ranked = [(t["id"], t["score"]) for t in out["ranked"]]
+        self.assertEqual(ranked[:5], [("T05", 20), ("T01", 20), ("T11", 15), ("T02", 15), ("T09", 10)])
+        self.assertEqual([t["rank"] for t in out["ranked"]], list(range(1, len(ranked) + 1)))
+        sat = get_tasks("open", "2026-11-28", "2026-11-21", load_profile())
+        self.assertEqual([t["id"] for t in sat["ranked"][:3]], ["T09", "T12", "T06"])  # B6's expected top three
+        self.assertIn("T01", [t["id"] for t in sat["due_before_this_day"]])
+        self.assertNotIn("ranked", get_tasks("open", ""))  # without for_date the old shape is unchanged
+        with self.assertRaises(ValueError):
+            get_tasks("open", "", "2026-02-30", load_profile())
+
+    def test_grader_checks_ranked_list_order(self):
+        from eval.rank_grading import grade_ranking
+        bad = "### Weekly Task Priority Summary\n1. **T01** 20\n2. **T05** 20\n3. **T02** 15\n4. **T11** 15\n"
+        ok, d = grade_ranking(bad, "2026-11-18")
+        self.assertFalse(ok)
+        self.assertEqual([b["pair"] for b in d["out_of_order"]], [["T01", "T05"], ["T02", "T11"]])
+        week = ("### Thursday, November 19\n**Top tasks:**\n- T02 20\n- T03 10\n- T09 10\n"
+                "### Weekly priority summary\n- T05\n- T01\n- T11\n")
+        self.assertTrue(grade_ranking(week, "2026-11-18")[0])  # each day ranked for itself, the week for day 1
+        good = "### 2. Top three\n- T05 · 20\n- T01 · 20 (tie: T05 is due earlier)\n- T11 · 15\n### 3. Flags\n- T01 shortfall\n"
+        self.assertTrue(grade_ranking(good, "2026-11-18")[0])
+        self.assertIsNone(grade_ranking("No ranked list here. T01 is due.", "2026-11-18")[0])
+
     def test_grader_reads_plan_and_shortfall_claims(self):
         from eval.plan_grading import parse_plan_blocks, parse_shortfall_claims
         answer = ("### Flags\n- Shortfall: T01 has 1.75h (1.25h shortfall). T11 (2.0h) has 1.75h (15m shortfall).\n"
@@ -327,6 +353,26 @@ class FailureTests(unittest.TestCase):
                     for o in outs for b in o["blocks"] if b["task_id"] == "T02")
         self.assertLessEqual(hours, 6.0 + 0.01)  # T02 is a 6 h task
         self.assertNotIn("T02", outs[1].get("shortfalls", {}))
+
+    def test_calendar_timeout_is_not_retried_in_the_same_run(self):
+        """Circuit breaker (T2 finding): after one timeout, later calendar calls fail at once."""
+        import time
+        os.environ.update(FAULT="mcp_timeout", MCP_TIMEOUT_S="2")
+        t0 = time.time()
+        try:
+            model = scripted(("list_events", {"date": "2026-11-18"}), ("list_events", {"date": "2026-11-18"}),
+                             ("find_free_slots", {"date": "2026-11-18", "min_minutes": 30}))
+            result = run_agent("Review my meetings and tasks for tomorrow", load_profile(), model=model)
+        finally:
+            os.environ.pop("FAULT"), os.environ.pop("MCP_TIMEOUT_S")
+        spans = [json.loads(l) for l in Path(result["trace_file"]).read_text().splitlines()]
+        timeouts = [s for s in spans if s["component"] == "mcp" and "timed out" in (s.get("error") or "")
+                    and "not retried" not in s["error"]]
+        not_retried = [s for s in spans if s["component"] == "mcp" and "not retried" in (s.get("error") or "")]
+        self.assertEqual(len(timeouts), 1, [s["error"] for s in timeouts])  # the later ones quote it inside "not retried"
+        self.assertGreaterEqual(len(not_retried), 2)
+        self.assertTrue(all("error" in r["result"] for r in result["trace"]))
+        self.assertLess(time.time() - t0, 10)  # one 2 s timeout, not three
 
     def test_case_file_covers_every_category(self):
         spec = json.loads((ROOT / "eval" / "test_cases.json").read_text())

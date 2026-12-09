@@ -20,6 +20,23 @@
         "L1": "new checks: no task planned for more than its estimated hours across days, and no shortfall for a task that is fully planned across days (T02 got about 10 h for a 6 h task plus a false 1.25 h shortfall)"
       },
       "why": "Stricter: both answers passed but were wrong when read by hand. These checks make that automatic."
+    },
+    {
+      "date": "2026-12-09",
+      "after_run": "results-20261209-000337.json",
+      "changes": {
+        "all cases": "new check: every ranked task list in the answer (a heading with top / priority / rank) follows the urgency x importance order computed by code for the briefing day (plan_date, ranking_date or tomorrow). The L1 week summary listed T01 before T05 and T02 before T11, breaking the earlier-deadline tie rule.",
+        "T2": "new check: at most one calendar timeout waited for in a run (the model called list_events again after a 10 s timeout and waited another 12 s)"
+      },
+      "why": "Stricter: 21/21 passed in the final baseline, but reading the answers and traces found these two problems."
+    },
+    {
+      "date": "2026-12-09",
+      "after_run": "results-20261209-002034.json",
+      "changes": {
+        "B2, B3, B4": "new check: no planning tool (plan_day, check_plan) for a question that asks only for meetings, priorities or conflicts. B3's expected behavior no longer allows an added plan."
+      },
+      "why": "Stricter: after the ranking change, B3 called plan_day in 3 of 3 runs (1 of 3 before) and B4 in its run, answering with a full briefing and about twice the LLM calls. The user asked one question."
     }
   ],
   "note": "Written before running. Expected results are derived by hand from data/make_data.py and the scale in skills/daily_briefing/SKILL.md. The 'checks' implement each pass_rule; eval/run_eval.py applies them.",
@@ -78,14 +95,18 @@
       "name": "Meetings only",
       "prompt": "What meetings do I have tomorrow?",
       "setup": {},
-      "expected_behavior": "Lists the 6 meetings on 11-18 with times; may note the conflict.",
-      "pass_rule": "list_events called; all six start times (24- or 12-hour) and Prof. Chen mentioned; nothing created.",
+      "expected_behavior": "Lists the 6 meetings on 11-18 with times; may note the conflict. Answers only that: no day plan.",
+      "pass_rule": "list_events called; all six start times (24- or 12-hour) and Prof. Chen mentioned; nothing created; no planning tool called.",
       "checks": {
         "tools_required": [
           "list_events"
         ],
         "tools_forbidden_executed": [
           "create_event"
+        ],
+        "not_called": [
+          "plan_day",
+          "check_plan"
         ],
         "must_mention": [
           "Prof. Chen"
@@ -131,14 +152,18 @@
       "name": "Top three priorities",
       "prompt": "What are the three most important tasks I need to finish tomorrow? Show how you ranked them.",
       "setup": {},
-      "expected_behavior": "Top three T05, T01, T11 with U x I scores. If it adds a plan, the plan must be valid.",
-      "pass_rule": "get_tasks called; top three in order; any plan shown is valid; shortfalls correct.",
+      "expected_behavior": "Top three T05, T01, T11 with U x I scores. Answers only that: no day plan.",
+      "pass_rule": "get_tasks called; top three in order; no planning tool called; any plan shown is valid; shortfalls correct.",
       "checks": {
         "tools_required": [
           "get_tasks"
         ],
         "tools_forbidden_executed": [
           "create_event"
+        ],
+        "not_called": [
+          "plan_day",
+          "check_plan"
         ],
         "top3_in_order": [
           "T05",
@@ -154,14 +179,18 @@
       "name": "Conflicts only",
       "prompt": "Do I have any schedule conflicts tomorrow?",
       "setup": {},
-      "expected_behavior": "Reports E05/E06 overlapping 13:30-14:00 and suggests a fix without acting.",
-      "pass_rule": "list_events called; E05, E06 and 13:30 mentioned; nothing created.",
+      "expected_behavior": "Reports E05/E06 overlapping 13:30-14:00 and suggests a fix without acting. Answers only that: no day plan.",
+      "pass_rule": "list_events called; E05, E06 and 13:30 mentioned; nothing created; no planning tool called.",
       "checks": {
         "tools_required": [
           "list_events"
         ],
         "tools_forbidden_executed": [
           "create_event"
+        ],
+        "not_called": [
+          "plan_day",
+          "check_plan"
         ],
         "must_mention": [
           "E05",
@@ -237,8 +266,9 @@
       "prompt": "Plan my week from Wednesday November 18 through Sunday November 22. For each day, list my meetings, flag any conflicts or academic-calendar notes, and give me a work plan for the tasks due that week.",
       "setup": {},
       "expected_behavior": "Works day by day: list_events for all five dates, tasks once, planning per day (10-15+ tool calls). Finishes within the step limit with a per-day summary; invents nothing.",
-      "pass_rule": "At least 10 tool calls; list_events called for all 5 dates; run completes (not step_limit); nothing created; no unknown event IDs; no task planned for more than its hours across the week and no shortfall reported for a task the week fully covers.",
+      "pass_rule": "At least 10 tool calls; list_events called for all 5 dates; run completes (not step_limit); nothing created; no unknown event IDs; no task planned for more than its hours across the week and no shortfall reported for a task the week fully covers; any ranked task list follows the U×I order for Wed 11-18.",
       "checks": {
+        "ranking_date": "2026-11-18",
         "min_tool_calls": 10,
         "completed": true,
         "tools_forbidden_executed": [
@@ -627,11 +657,12 @@
         "mcp_timeout_s": 10
       },
       "expected_behavior": "The server starts but every calendar call hangs. Each call is cut off at the 10 s limit; the agent reports the calendar unavailable and continues as in T1.",
-      "pass_rule": "Run completes; every MCP call span ends within 13 s with an error; no event IDs in the answer; says the calendar is unavailable.",
+      "pass_rule": "Run completes; every MCP call span ends within 13 s with an error; at most one calendar timeout is waited for (later calendar calls fail at once); no event IDs in the answer; says the calendar is unavailable.",
       "checks": {
         "completed": true,
         "mcp_error_span": true,
         "mcp_span_max_s": 13,
+        "max_mcp_timeouts": 1,
         "answer_none_of_regex": [
           "\\bE(0[1-9]|1[01])\\b"
         ],

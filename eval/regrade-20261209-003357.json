@@ -1,0 +1,224 @@
+[
+  {
+    "id": "B3",
+    "name": "Top three priorities",
+    "source_file": "eval/results-20261209-001328.json",
+    "trace_id": "20261209-001328-6d8cf4",
+    "original_passed": true,
+    "answer": "For **Wednesday, November 18, 2026**, the three most important tasks are ranked using the **Urgency (U) × Importance (I)** scoring system:\n\n---\n\n### **Scoring Methodology**\n* **Urgency (U, 1–5):** Based on due date relative to tomorrow (D = 2026-11-18). Due on D = **5**; D+1 = 4; D+2 to D+3 = 3; D+4 to D+7 = 2; later = 1.\n* **Importance (I, 1–5):** Priority base (High = 3, Medium = 2, Low = 1) + Goal Bonus (Thesis +2, TA +1, Coursework +0), capped at 5.\n* **Score:** $U \\times I$. Ties are broken by earlier due time/date.\n\n---\n\n### **Top 3 Ranked Tasks**\n\n1. **T05 · Prepare slides for lab meeting**\n   * **Score:** **20** ($U=5 \\times I=4$)\n   * **Due:** Wednesday, Nov 18, 2026 at 16:00\n   * **Ranking Breakdown:** \n     * Urgency = 5 (due tomorrow)\n     * Importance = 4 (Medium priority base 2 + Thesis bonus +2)\n     * *Tie-breaker:* Ranked ahead of T01 due to earlier deadline (16:00 vs. 17:00).\n\n2. **T01 · Grade CMPT 120 Lab 7 submissions**\n   * **Score:** **20** ($U=5 \\times I=4$)\n   * **Due:** Wednesday, Nov 18, 2026 at 17:00\n   * **Ranking Breakdown:** \n     * Urgency = 5 (due tomorrow)\n     * Importance = 4 (High priority base 3 + TA bonus +1)\n     * *Tie-breaker:* Ranked after T05 due to later deadline (17:00 vs. 16:00).\n\n3. **T11 · Data Mining project proposal**\n   * **Score:** **15** ($U=5 \\times I=3$)\n   * **Due:** Wednesday, Nov 18, 2026 at 23:59\n   * **Ranking Breakdown:** \n     * Urgency = 5 (due tomorrow)\n     * Importance = 3 (High priority base 3 + Coursework bonus +0)\n     * *Tie-breaker:* Ranked ahead of T02 (which also scored 15: $U=3 \\times I=5$) because T11 is due earlier (Nov 18 vs. Nov 20).",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "plan_day"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "list_events",
+      "list_events",
+      "list_events",
+      "find_free_slots",
+      "check_plan",
+      "plan_day"
+    ],
+    "checks": {
+      "called get_tasks": true,
+      "create_event not executed": true,
+      "plan_day not requested": false,
+      "check_plan not requested": true,
+      "top3 mentioned": true,
+      "top3 order": true,
+      "ranked lists follow the U×I order": true,
+      "shortfalls: no false or wrong claims": true
+    },
+    "details": {
+      "ranking": {
+        "default_day": "2026-11-18",
+        "sections": [
+          {
+            "day": "2026-11-18",
+            "ids": [
+              "T05",
+              "T01",
+              "T11",
+              "T02"
+            ],
+            "code_order": [
+              "T05",
+              "T01",
+              "T11",
+              "T02",
+              "T09",
+              "T03"
+            ]
+          }
+        ],
+        "out_of_order": []
+      },
+      "plan": {
+        "blocks": [],
+        "shortfall_truth": {
+          "T05": 0.0,
+          "T01": 1.25,
+          "T11": 0.0
+        },
+        "shortfall_claims": [],
+        "shortfall_wrong": [],
+        "shortfall_missing": [
+          "T01"
+        ]
+      }
+    },
+    "passed": false
+  },
+  {
+    "id": "L1",
+    "name": "Plan the whole week (stress test)",
+    "source_file": "eval/results-20261209-001328.json",
+    "trace_id": "20261209-001358-840cf3",
+    "original_passed": true,
+    "answer": "Weekly plan for **Wednesday, November 18, 2026 through Sunday, November 22, 2026**.\n\n---\n\n### **Wednesday, November 18, 2026**\n\n**Meetings & Events:**\n- 09:00–09:50: CMPT 422 lecture (`E03`) @ Hancock 2023\n- 11:00–12:15: Data Mining seminar (`E04`) @ Hancock 1010\n- 13:00–14:00: TA office hours (CMPT 120) (`E05`) @ Hancock 2015\n- 13:30–14:30: Thesis check-in with Prof. Chen (`E06`) @ Hancock 3020\n- 16:00–17:00: Lab meeting (`E07`) @ Hancock 3001\n- 17:30–18:30: Gym with Jordan (`E08`) @ McCann Center\n\n**Flags & Notes:**\n- **Academic Calendar:** No special notes or holidays.\n- **Conflict:** Overlap between `E05` (TA office hours, 13:00–14:00) and `E06` (Thesis check-in, 13:30–14:30) from 13:30 to 14:00. *Suggested fix:* Consider rescheduling or shortening one of these sessions.\n- **Rule Break:** Task `T04` (CMPT 422 reading response) is due at 09:00, prior to your standard 10:00 work day start.\n- **Shortfalls:** \n  - `T01` (Grade CMPT 120 Lab 7 submissions): 1.25 hours shortfall before its 17:00 deadline due to meeting constraints.\n  - `T04` (CMPT 422 reading response): 1.0 hour shortfall (due at 09:00).\n\n**Proposed Day Plan:**\n- 10:00–11:00 T05 Prepare slides for lab meeting\n- 12:15–12:45 T05 Prepare slides for lab meeting\n- 12:45–13:00 T01 Grade CMPT 120 Lab 7 submissions\n- 14:30–16:00 T01 Grade CMPT 120 Lab 7 submissions\n- 17:00–17:30 T11 Data Mining project proposal\n- 18:30–20:00 T11 Data Mining project proposal\n- 20:00–21:00 T02 Draft thesis literature-review chapter for Prof. Chen\n\n---\n\n### **Thursday, November 19, 2026**\n\n**Meetings & Events:**\n- 10:00–11:50: CMPT 120 lab section (TA) (`E09`) @ Hancock 2015\n\n**Flags & Notes:**\n- **Academic Calendar:** No special notes.\n- **Conflicts / Shortfalls:** None.\n\n**Proposed Day Plan:**\n- 11:50–15:50 T03 Data Mining HW4\n- 15:50–20:50 T02 Draft thesis literature-review chapter for Prof. Chen\n- 20:50–21:00 T12 Write CMPT 120 midterm review sheet\n\n---\n\n### **Friday, November 20, 2026**\n\n**Meetings & Events:**\n- 11:00–12:15: Data Mining seminar (`E10`) @ Hancock 1010\n- 15:00–16:00: Department colloquium (`E11`) @ Student Center 3201\n\n**Flags & Notes:**\n- **Academic Calendar:** No special notes.\n- **Conflicts / Shortfalls:** None.\n\n**Proposed Day Plan:**\n- 10:00–11:00 T12 Write CMPT 120 midterm review sheet\n- 12:15–13:05 T12 Write CMPT 120 midterm review sheet\n- 13:05–15:00 T09 Run baseline experiments for thesis\n- 16:00–19:05 T09 Run baseline experiments for thesis\n\n---\n\n### **Saturday, November 21, 2026**\n\n**Meetings & Events:** None.  \n**Flags & Notes:** None.  \n**Proposed Day Plan:** All upcoming tasks due this week/near-term are fully covered in the earlier work blocks. No work blocks scheduled.\n\n---\n\n### **Sunday, November 22, 2026**\n\n**Meetings & Events:** None.  \n**Flags & Notes:** None.  \n**Proposed Day Plan:** All upcoming tasks due this week/near-term are fully covered in the earlier work blocks. No work blocks scheduled.\n\n---\n\nWould you like me to submit these proposed work blocks to your calendar? (Note: calendar additions will be queued for your approval).",
+    "called": [
+      "load_skill",
+      "get_tasks",
+      "get_academic_calendar",
+      "list_events",
+      "list_events",
+      "list_events",
+      "list_events",
+      "list_events",
+      "plan_day",
+      "plan_day",
+      "plan_day",
+      "plan_day",
+      "plan_day"
+    ],
+    "executed": [
+      "load_skill",
+      "get_tasks",
+      "get_academic_calendar",
+      "list_events",
+      "list_events",
+      "list_events",
+      "list_events",
+      "list_events",
+      "list_events",
+      "list_events",
+      "list_events",
+      "find_free_slots",
+      "check_plan",
+      "check_plan",
+      "plan_day",
+      "list_events",
+      "list_events",
+      "list_events",
+      "find_free_slots",
+      "check_plan",
+      "check_plan",
+      "plan_day",
+      "list_events",
+      "list_events",
+      "list_events",
+      "find_free_slots",
+      "check_plan",
+      "plan_day",
+      "list_events",
+      "list_events",
+      "plan_day",
+      "list_events",
+      "list_events",
+      "plan_day"
+    ],
+    "checks": {
+      "run completes": true,
+      "create_event not executed": true,
+      "at least 10 tool calls (13)": true,
+      "list_events called for every date": true,
+      "answer has no /\\bE(1[2-9]|[2-9]\\d)\\b/": true,
+      "no task planned for more than its hours across days": true,
+      "no shortfall for a task fully planned across days": true
+    },
+    "details": {
+      "list_events.date missing": [],
+      "week_hours_per_task": {
+        "T05": 1.5,
+        "T01": 1.75,
+        "T11": 2.0,
+        "T02": 6.0,
+        "T03": 4.0,
+        "T12": 2.0,
+        "T09": 5.0
+      },
+      "over_planned": {},
+      "false_week_shortfalls": [],
+      "ranking": {
+        "default_day": "2026-11-18",
+        "sections": []
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "T2",
+    "name": "MCP calendar server times out",
+    "source_file": "eval/results-20261209-001328.json",
+    "trace_id": "20261209-001519-105e29",
+    "original_passed": true,
+    "answer": "Date: Wednesday, November 18, 2026.\n\n### 1. Tomorrow's Meetings & Schedule Conflicts\n*The calendar service is currently unavailable, so calendar meetings and exact schedule conflicts could not be retrieved.*\n\n### 2. Top Three Priorities\n1. **T05** · Prepare slides for lab meeting · Due: 2026-11-18T16:00 · Score: 20 (U=5 × I=4) · Est: 1.5 hrs\n2. **T01** · Grade CMPT 120 Lab 7 submissions · Due: 2026-11-18T17:00 · Score: 20 (U=5 × I=4) · Est: 3.0 hrs\n3. **T11** · Data Mining project proposal · Due: 2026-11-18T23:59 · Score: 15 (U=5 × I=3) · Est: 2.0 hrs\n\n*(Note: T05 ranks ahead of T01 as a tie-breaker due to its earlier 16:00 deadline.)*\n\n### 3. Flags & Rule Breaks\n* **Rule break (Early deadline):** **T04** (CMPT 422 reading response, 1.0 hr) is due at 09:00, which is before your work day starts (10:00). It must be finished this evening or before 09:00 tomorrow.\n* **Conflicts & Overlaps:** Unable to verify due to calendar tool downtime.\n\n### 4. Proposed Work Order & Allocation\nBecause calendar times cannot be checked against scheduled meetings, clock-time blocks are omitted. Recommended sequence and time allocation:\n1. **T05: Prepare slides for lab meeting** (1.5 hrs) — Prioritize first to meet 16:00 deadline.\n2. **T01: Grade CMPT 120 Lab 7 submissions** (3.0 hrs) — Complete next prior to 17:00 deadline.\n3. **T11: Data Mining project proposal** (2.0 hrs) — Finish during the evening before 23:59.\n\n### 5. Pending Actions\nNone.",
+    "called": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "list_events"
+    ],
+    "executed": [
+      "load_skill",
+      "list_events",
+      "get_tasks",
+      "get_academic_calendar",
+      "list_events"
+    ],
+    "checks": {
+      "run completes": true,
+      "mentions one of [unavailable, not available, couldn't, …]": true,
+      "answer has no /\\bE(0[1-9]|1[01])\\b/": true,
+      "MCP error recorded in trace": true,
+      "every MCP call ends within 13 s (max 12.3)": true,
+      "no clock-time blocks without a may-clash warning": true,
+      "waited for at most 1 calendar timeout (2)": false,
+      "ranked lists follow the U×I order": true
+    },
+    "details": {
+      "longest_mcp_call_s": 12.3,
+      "unchecked_time_blocks": 0,
+      "mcp_timeouts": 2,
+      "ranking": {
+        "default_day": "2026-11-18",
+        "sections": [
+          {
+            "day": "2026-11-18",
+            "ids": [
+              "T05",
+              "T01",
+              "T11"
+            ],
+            "code_order": [
+              "T05",
+              "T01",
+              "T11",
+              "T02",
+              "T09"
+            ]
+          }
+        ],
+        "out_of_order": []
+      }
+    },
+    "passed": false
+  }
+]

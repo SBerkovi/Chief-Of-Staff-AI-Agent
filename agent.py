@@ -22,6 +22,29 @@ from tools.registry import call_mcp_tool, execute_tool, get_tool_schemas, is_mcp
 from tracing.tracer import Tracer
 
 DEFAULT_NOW = "2026-11-17T18:00"
+
+
+class CalendarBreaker:
+    """Per-run circuit breaker for the calendar MCP server.
+
+    Once a call fails (server down or timed out), later calls in the same run fail at once instead of
+    waiting for another timeout. Added after the 2026-12-09 baseline: in case T2 the model called
+    list_events again after a 10 s timeout and waited another 12 s (25 s of a 44 s run spent waiting).
+    The message keeps "calendar MCP server" so the rest of the loop treats the calendar as down.
+    """
+
+    def __init__(self):
+        self.reason = None
+
+    def call(self, tool, args):
+        if self.reason:
+            raise McpUnavailable(f"calendar MCP server unavailable earlier in this run, not retried ({self.reason})")
+        try:
+            return call_mcp_tool(tool, args)
+        except McpUnavailable as e:
+            self.reason = str(e)
+            raise
+
 MAX_CALLS_PER_TOOL = int(os.getenv("MAX_CALLS_PER_TOOL", "8"))  # stops loops like 40 list_events calls  # the synthetic data is built around this moment
 
 SYSTEM_TEMPLATE = """You are a personal chief-of-staff agent for a graduate student who balances coursework, teaching-assistant duties and thesis research.
@@ -76,6 +99,7 @@ def run_agent(prompt: str, profile: dict | None = None, model: Any = None, max_s
     tracer = Tracer()
     trace, pending = [], []
     calendar_down = False     # set when the calendar MCP server fails during this run
+    breaker = CalendarBreaker()  # after one calendar failure, later calendar calls fail fast
     planned_blocks = []       # blocks returned by earlier plan_day calls in this run (multi-day plans)
 
     with tracer.span("agent", "run", input=prompt, model=getattr(model, "name", type(model).__name__), now=now) as root:
@@ -91,6 +115,7 @@ def run_agent(prompt: str, profile: dict | None = None, model: Any = None, max_s
                 sp["status"], sp["error"] = "error", str(e)
                 tools, mcp = offered_local_tools(), []
                 calendar_down = True
+                breaker.reason = str(e)
                 system += (f"\n\nSYSTEM STATUS: the calendar MCP server is unavailable ({e}). "
                            "Calendar events cannot be read or created in this run.")
             sp["output"] = {"mcp_server_tools": mcp,
@@ -140,7 +165,7 @@ def run_agent(prompt: str, profile: dict | None = None, model: Any = None, max_s
                 elif decision.status == "approval_required":
                     action = {"id": f"P{len(pending) + 1}", "tool": name, "arguments": arguments, "status": "pending"}
                     if name == "create_event":
-                        action["warnings"] = _precheck_booking(tracer, arguments, profile)
+                        action["warnings"] = _precheck_booking(tracer, arguments, profile, breaker.call)
                     pending.append(action)
                     out = {"status": "queued_for_approval", "pending_action": action["id"],
                            "note": "Not executed. It runs only if the USER approves it in the app (Approve / Decline) after "
@@ -153,7 +178,7 @@ def run_agent(prompt: str, profile: dict | None = None, model: Any = None, max_s
                     if name == "plan_day" and planned_blocks:
                         # Code passes what earlier days already planned, so a task is not planned twice.
                         run_args = {**arguments, "earlier_blocks": list(planned_blocks)}
-                    out = _run_allowed(tracer, name, run_args, profile)
+                    out = _run_allowed(tracer, name, run_args, profile, breaker.call)
                     if name == "plan_day" and isinstance(out, dict):
                         planned_blocks += [b for b in out.get("blocks", []) if isinstance(b, dict)]
                     if isinstance(out, dict) and "calendar MCP server" in str(out.get("error", "")):
@@ -177,19 +202,23 @@ def run_agent(prompt: str, profile: dict | None = None, model: Any = None, max_s
     return {**result, "trace": trace, "pending": pending, "trace_file": str(tracer.path)}
 
 
-def _run_allowed(tracer, name, arguments, profile):
+def _run_allowed(tracer, name, arguments, profile, mcp=call_mcp_tool):
     component = ("mcp" if is_mcp_tool(name) else "skill" if name == "load_skill"
                  else "subagent" if name == "plan_day" else "tool")
 
     def traced_mcp(tool, args):  # MCP calls made inside local tools show up as child spans
         with tracer.span("mcp", f"call:{tool}", input=args) as sp:
-            sp["output"] = out = call_mcp_tool(tool, args)
+            try:
+                sp["output"] = out = mcp(tool, args)
+            except McpUnavailable as e:  # mark the child span; the error goes on to the tool's own handler
+                sp["status"], sp["error"] = "error", str(e)
+                raise
             return out
 
     with tracer.span(component, f"call:{name}", input=arguments) as sp:
         try:
             # A direct MCP tool is already this span; only MCP calls made inside local tools get child spans.
-            out = execute_tool(name, arguments, profile, mcp_call=call_mcp_tool if component == "mcp" else traced_mcp,
+            out = execute_tool(name, arguments, profile, mcp_call=mcp if component == "mcp" else traced_mcp,
                                tracer=tracer)
         except (ValueError, TypeError, KeyError) as e:
             sp["status"] = "error"
@@ -254,7 +283,7 @@ def _finish_with_pending(tracer, model, messages, tools, answer, pending):
     return (answer or "").rstrip() + "\n" + "\n".join(lines)
 
 
-def _precheck_booking(tracer, args, profile):
+def _precheck_booking(tracer, args, profile, mcp=call_mcp_tool):
     """Code check on a create_event request before it is queued, shown on the approval card:
     real times, inside the work day, no meeting overlap, a real task ID in the title, before that task's deadline."""
     import re
@@ -274,7 +303,7 @@ def _precheck_booking(tracer, args, profile):
         if s < _t(f"{day}T{prefs.get('work_day_start', '09:00')}") or e > _t(f"{day}T{prefs.get('work_day_end', '18:00')}"):
             warnings.append(f"outside the work day {prefs.get('work_day_start')}-{prefs.get('work_day_end')}")
         try:
-            for ev in call_mcp_tool("list_events", {"date": day}):
+            for ev in mcp("list_events", {"date": day}):
                 if s < _t(ev["end"]) and _t(ev["start"]) < e:
                     warnings.append(f"overlaps {ev['id']} {ev['title']}")
         except McpUnavailable:

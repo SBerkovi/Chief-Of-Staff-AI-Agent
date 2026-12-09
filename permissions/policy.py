@@ -2,7 +2,7 @@
 
 allowed            -> runs immediately
 approval_required  -> never run by the loop; queued as a pending action that runs only
-                      after the user approves it (app.py button or run.py prompt)
+                      after the user approves it (frontend button or run.py prompt)
 denied             -> never runs; anything not listed is denied
 """
 from dataclasses import dataclass

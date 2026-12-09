@@ -20,6 +20,7 @@ from typing import Any
 from mcp_integration.client import call_mcp_tool, list_mcp_tools, mcp_tool_names
 from skills.loader import load_skill
 from tools.plan_check import check_plan
+from tools.ranking import rank_tasks
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -33,10 +34,11 @@ LOCAL_TOOL_SCHEMAS = [
             "required": ["name"]}}},
     {"type": "function", "function": {
         "name": "get_tasks",
-        "description": "Return tasks from the task list. Each task has id, title, course, goal_tag, due (YYYY-MM-DDTHH:MM), est_hours, priority (high/medium/low), status.",
+        "description": "Return tasks from the task list. Each task has id, title, course, goal_tag, due (YYYY-MM-DDTHH:MM), est_hours, priority (high/medium/low), status. With for_date, code also scores every task on the urgency x importance scale for that briefing day and returns them ranked (rank, urgency, importance, score), with tasks due earlier listed separately: present that order and those scores, do not re-rank.",
         "parameters": {"type": "object", "properties": {
             "status": {"type": "string", "enum": ["open", "done", "any"]},
-            "due_on_or_before": {"type": "string", "description": "YYYY-MM-DD; only tasks due on or before this date. Empty string for no limit."}},
+            "due_on_or_before": {"type": "string", "description": "YYYY-MM-DD; only tasks due on or before this date. Empty string for no limit."},
+            "for_date": {"type": "string", "description": "YYYY-MM-DD briefing day to rank the tasks for (the day being planned; the first day of a multi-day plan). Empty string for no ranking."}},
             "required": ["status", "due_on_or_before"]}}},
     {"type": "function", "function": {
         "name": "get_academic_calendar",
@@ -114,7 +116,7 @@ def _date(value, field="date"):
     return value
 
 
-def get_tasks(status: str = "open", due_on_or_before: str = "") -> dict:
+def get_tasks(status: str = "open", due_on_or_before: str = "", for_date: str = "", profile: dict | None = None) -> dict:
     if status not in ("open", "done", "any"):
         raise ValueError("status must be open, done or any")
     if due_on_or_before:
@@ -128,7 +130,13 @@ def get_tasks(status: str = "open", due_on_or_before: str = "") -> dict:
     for r in rows:
         r["est_hours"] = float(r["est_hours"])
         r.pop("is_synthetic", None)
-    return {"source": "synthetic tasks.csv", "tasks": sorted(rows, key=lambda r: r["due"])}
+    rows = sorted(rows, key=lambda r: r["due"])
+    if not for_date:
+        return {"source": "synthetic tasks.csv", "tasks": rows}
+    _date(for_date, "for_date")
+    return {"source": "synthetic tasks.csv", "ranked_for": for_date,
+            "scale": "score = urgency x importance (daily_briefing skill); ties: earlier due first; ranked by code",
+            **rank_tasks(rows, for_date, profile or {})}
 
 
 def get_academic_calendar(start_date: str, end_date: str) -> dict:
@@ -174,7 +182,7 @@ def execute_tool(name: str, args: dict[str, Any], profile: dict | None = None, m
     if name == "load_skill":
         return load_skill(str(args.get("name", "")))
     if name == "get_tasks":
-        return get_tasks(args.get("status", "open"), args.get("due_on_or_before", ""))
+        return get_tasks(args.get("status", "open"), args.get("due_on_or_before", ""), args.get("for_date", ""), profile)
     if name == "get_academic_calendar":
         return get_academic_calendar(args.get("start_date"), args.get("end_date"))
     if name == "find_free_slots":

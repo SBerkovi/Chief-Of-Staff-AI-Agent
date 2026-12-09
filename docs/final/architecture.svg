@@ -1,0 +1,157 @@
+<svg viewBox="0 0 1000 690" width="1000" role="img" aria-label="Final architecture: the implemented T1 agent, with the two final-checkpoint changes marked, and the parts left as future work" style="max-width:none;display:block">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+    </defs>
+    <style>
+      .bx{fill:var(--surface);stroke:var(--accent);stroke-width:1.6}
+      .pl{fill:var(--bg);stroke:var(--planned);stroke-width:1.4;stroke-dasharray:6 4}
+      .gate{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+      .new{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.6}
+      .t{fill:var(--fg);font-size:14px;font-weight:600}
+      .s{fill:var(--muted);font-size:12px}
+      .sw{fill:var(--warn);font-size:12px;font-weight:600}
+      .m{fill:var(--fg);font-size:11.5px;font-family:var(--mono)}
+      .mp{fill:var(--planned);font-size:11.5px;font-family:var(--mono)}
+      .lbl{fill:var(--muted);font-size:11px}
+      .ar{stroke:var(--muted);stroke-width:1.3;fill:none}
+      .ard{stroke:var(--muted);stroke-width:1.2;fill:none;stroke-dasharray:3 3}
+    </style>
+
+    <!-- User -->
+    <rect class="bx" x="290" y="16" width="360" height="56" rx="6"/>
+    <text class="t" x="470" y="40" text-anchor="middle">User</text>
+    <text class="s" x="470" y="58" text-anchor="middle">run.py (CLI) · React frontend (approve/decline)</text>
+
+    <!-- Loop -->
+    <rect class="bx" x="290" y="112" width="360" height="80" rx="6"/>
+    <text class="t" x="470" y="138" text-anchor="middle">Main agent loop · agent.py</text>
+    <text class="s" x="470" y="157" text-anchor="middle">LLM picks a tool or final answer · 12-step cap · 8 calls/tool</text>
+    <text class="s" x="470" y="175" text-anchor="middle">llm_client.py → Gemini 3.5 Flash (OpenAI-compatible)</text>
+    <path class="ar" d="M455 72 V110" marker-end="url(#ah)"/><path class="ar" d="M485 110 V72" marker-end="url(#ah)"/>
+    <text class="lbl" x="448" y="95" text-anchor="end">request</text><text class="lbl" x="492" y="95">answer + pending actions</text>
+
+    <!-- Memory -->
+    <rect class="bx" x="20" y="100" width="230" height="58" rx="6"/>
+    <text class="t" x="135" y="124" text-anchor="middle">Memory</text>
+    <text class="s" x="135" y="142" text-anchor="middle">profile.json · decisions written back</text>
+    <rect class="pl" x="20" y="166" width="230" height="40" rx="6"/>
+    <text class="s" x="135" y="190" text-anchor="middle">Selective retrieval (future work)</text>
+    <path class="ar" d="M250 130 H288" marker-end="url(#ah)"/>
+
+    <!-- Skill -->
+    <rect class="bx" x="20" y="222" width="230" height="74" rx="6"/>
+    <text class="t" x="135" y="246" text-anchor="middle">Skill · daily_briefing</text>
+    <text class="s" x="135" y="264" text-anchor="middle">SKILL.md + loader · urgency × importance</text>
+    <text class="sw" x="135" y="284" text-anchor="middle">new: answer only what was asked</text>
+    <path class="ar" d="M250 250 C275 250 270 175 288 175" marker-end="url(#ah)"/>
+    <text class="lbl" x="256" y="218">load_skill</text>
+
+    <!-- Gate -->
+    <rect class="gate" x="290" y="234" width="360" height="62" rx="6"/>
+    <text class="t" x="470" y="259" text-anchor="middle">Permission gate · permissions/policy.py</text>
+    <text class="s" x="470" y="279" text-anchor="middle">allowed · approval_required (queued) · denied</text>
+    <path class="ar" d="M455 192 V232" marker-end="url(#ah)"/><path class="ar" d="M485 232 V192" marker-end="url(#ah)"/>
+    <text class="lbl" x="448" y="217" text-anchor="end">tool call</text><text class="lbl" x="492" y="217">observation or denial</text>
+
+    <!-- Approval -->
+    <rect class="bx" x="668" y="234" width="140" height="62" rx="6"/>
+    <text class="t" x="738" y="258" text-anchor="middle">User approval</text>
+    <text class="s" x="738" y="277" text-anchor="middle">execute_approved()</text>
+    <path class="ar" d="M650 265 H666" marker-end="url(#ah)"/>
+    <path class="ar" d="M738 296 V378" marker-end="url(#ah)"/>
+    <text class="lbl" x="744" y="340">create_event</text>
+    <text class="lbl" x="744" y="354">only if approved</text>
+
+    <!-- branches -->
+    <path class="ar" d="M470 296 V320 H150 V378" marker-end="url(#ah)"/>
+    <path class="ar" d="M470 320 V378" marker-end="url(#ah)"/>
+    <path class="ar" d="M470 320 H617 V376" marker-end="url(#ah)"/>
+    <text class="lbl" x="478" y="314">allowed only</text>
+
+    <!-- Local tools -->
+    <rect class="bx" x="20" y="380" width="260" height="150" rx="6"/>
+    <text class="t" x="150" y="404" text-anchor="middle">Local tools · tools/registry.py</text>
+    <text class="m" x="36" y="426">load_skill</text>
+    <text class="m" x="36" y="443">get_tasks</text>
+    <text class="m" x="36" y="460">find_free_slots</text>
+    <text class="m" x="36" y="477">get_academic_cal.</text>
+    <text class="m" x="36" y="494">check_plan</text>
+    <text class="mp" x="170" y="426">search_notes</text>
+    <text class="mp" x="170" y="443">search_messages</text>
+    <text class="mp" x="170" y="460">draft_message</text>
+    <text class="mp" x="170" y="477">send_message</text>
+    <text class="mp" x="170" y="494">(future work)</text>
+    <rect class="new" x="30" y="504" width="240" height="20" rx="4"/>
+    <text class="sw" x="150" y="518" text-anchor="middle">new: get_tasks(for_date) ranks in code</text>
+
+    <!-- Subagent -->
+    <rect class="bx" x="296" y="380" width="200" height="92" rx="6"/>
+    <text class="t" x="396" y="402" text-anchor="middle">Planner subagent</text>
+    <text class="m" x="396" y="420" text-anchor="middle">plan_day → own loop</text>
+    <text class="s" x="396" y="438" text-anchor="middle">free slots + check_plan only</text>
+    <text class="s" x="396" y="456" text-anchor="middle">plan re-checked by code</text>
+    <rect class="pl" x="296" y="482" width="200" height="48" rx="6"/>
+    <text class="s" x="396" y="502" text-anchor="middle">Triage subagent (T2)</text>
+    <text class="s" x="396" y="519" text-anchor="middle">future work</text>
+
+    <!-- Breaker -->
+    <rect class="new" x="512" y="378" width="210" height="44" rx="6"/>
+    <text class="sw" x="617" y="396" text-anchor="middle">new: calendar circuit breaker</text>
+    <text class="s" x="617" y="413" text-anchor="middle">1 failure → later calls fail fast</text>
+    <path class="ar" d="M617 422 V438" marker-end="url(#ah)"/>
+
+    <!-- MCP -->
+    <rect class="bx" x="512" y="440" width="296" height="90" rx="6"/>
+    <text class="t" x="660" y="462" text-anchor="middle">MCP calendar server</text>
+    <text class="s" x="660" y="479" text-anchor="middle">calendar_server.py · FastMCP · stdio · 10 s limit</text>
+    <text class="m" x="530" y="500">list_events(date)</text>
+    <text class="s" x="680" y="500">allowed</text>
+    <text class="m" x="530" y="519">create_event(...)</text>
+    <text class="s" x="680" y="519">needs approval</text>
+    <path class="ard" d="M280 512 H288 V548 H504 V400 H510" marker-end="url(#ah)"/>
+    <text class="lbl" x="296" y="566">find_free_slots, check_plan and the planner read events via MCP (also through the breaker)</text>
+
+    <!-- Data -->
+    <rect class="bx" x="20" y="578" width="788" height="66" rx="6"/>
+    <text class="t" x="414" y="598" text-anchor="middle">Data · data/ (rebuilt before every eval case)</text>
+    <text class="m" x="40" y="618">synthetic: events.csv · tasks.csv · profile.json · outbox.json</text>
+    <text class="m" x="40" y="636">real: raw/ Marist academic calendar (URL + retrieval date)</text>
+    <text class="mp" x="520" y="636">future: notes · messages · contacts</text>
+    <path class="ar" d="M150 530 V576" marker-end="url(#ah)"/><path class="ar" d="M660 530 V576" marker-end="url(#ah)"/>
+
+    <!-- Tracer column -->
+    <rect class="bx" x="836" y="16" width="148" height="250" rx="6"/>
+    <text class="t" x="910" y="42" text-anchor="middle">Tracer</text>
+    <text class="s" x="910" y="62" text-anchor="middle">tracing/tracer.py</text>
+    <text class="s" x="910" y="80" text-anchor="middle">traces/*.jsonl</text>
+    <text class="s" x="910" y="108" text-anchor="middle">trace_id per run</text>
+    <text class="s" x="910" y="126" text-anchor="middle">span_id · parent_id</text>
+    <text class="s" x="910" y="144" text-anchor="middle">component · operation</text>
+    <text class="s" x="910" y="162" text-anchor="middle">status · duration</text>
+    <text class="s" x="910" y="180" text-anchor="middle">tokens · cost · redaction</text>
+    <text class="s" x="910" y="208" text-anchor="middle">tracing/render.py</text>
+    <text class="s" x="910" y="226" text-anchor="middle">readable step view</text>
+    <path class="ard" d="M650 150 H834" marker-end="url(#ah)"/>
+    <path class="ard" d="M808 480 H822 V266" />
+
+    <rect class="bx" x="836" y="282" width="148" height="140" rx="6"/>
+    <text class="t" x="910" y="306" text-anchor="middle">Evaluation</text>
+    <text class="s" x="910" y="326" text-anchor="middle">run_eval · 18 + 3 cases</text>
+    <text class="s" x="910" y="344" text-anchor="middle">regrade (no LLM)</text>
+    <text class="sw" x="910" y="362" text-anchor="middle">new: compare,</text>
+    <text class="sw" x="910" y="380" text-anchor="middle">ranking-order check</text>
+    <text class="s" x="910" y="404" text-anchor="middle">tests/ · 34 offline</text>
+
+    <rect class="bx" x="836" y="438" width="148" height="92" rx="6"/>
+    <text class="t" x="910" y="462" text-anchor="middle">Code checks</text>
+    <text class="s" x="910" y="482" text-anchor="middle">check_plan: deadlines,</text>
+    <text class="s" x="910" y="498" text-anchor="middle">hours, meetings, shortfalls</text>
+    <text class="s" x="910" y="514" text-anchor="middle">ranking.py: U × I order</text>
+
+    <!-- legend -->
+    <rect class="bx" x="20" y="662" width="22" height="14" rx="3"/><text class="s" x="50" y="674">implemented</text>
+    <rect class="new" x="140" y="662" width="22" height="14" rx="3"/><text class="s" x="170" y="674">changed in the final checkpoint</text>
+    <rect class="pl" x="370" y="662" width="22" height="14" rx="3"/><text class="s" x="400" y="674">future work (not built)</text>
+    <rect class="gate" x="560" y="662" width="22" height="14" rx="3"/><text class="s" x="590" y="674">checked before every call</text>
+    <path class="ard" d="M760 669 H790"/><text class="s" x="798" y="674">trace / internal call</text>
+  </svg>

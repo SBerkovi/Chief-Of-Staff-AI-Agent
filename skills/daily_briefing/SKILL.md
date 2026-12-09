@@ -5,14 +5,26 @@ description: Build a briefing for one day — meetings, top three tasks by urgen
 
 # Daily briefing
 
+**Answer what was asked.** A full briefing (all five parts, with a plan) is for requests to review or organize
+a day, plan it, or book it. A narrower question gets only its part: "what meetings" → part 1; "any conflicts"
+→ the conflicts (with the meetings involved); "most important tasks" / "priorities" → the ranking. For those,
+skip step 4: do not call `plan_day` or `check_plan`. You may end by offering a plan.
+
 Follow these steps in order. Use tools for every fact; never invent events or tasks.
 
 ## 1. Gather
 - `list_events(date)` for the briefing day (MCP calendar server).
-- `get_tasks(status="open", due_on_or_before=<briefing day + 7 days>)`.
+- `get_tasks(status="open", due_on_or_before=<briefing day + 7 days>, for_date=<briefing day>)`: code scores
+  and ranks the tasks for that day (`ranked`, with `rank`, `urgency`, `importance`, `score`) and lists the ones
+  due earlier in `due_before_this_day`.
 - `get_academic_calendar(start_date=<briefing day>, end_date=<briefing day>)` (real Marist calendar).
 
 ## 2. Score each open task (the scale)
+**Code computes this scale.** Use the order and the scores that `get_tasks(for_date=D)` returns: the top three
+are `rank` 1–3. Do not re-rank, re-score or reorder them, in any list (top three, a priority summary, a week
+summary). For a plan over several days, call `get_tasks` with `for_date` set to each day you rank; a summary for
+the whole period uses the ranking for its first day. The scale below explains the numbers to the user.
+
 Only rank tasks due **on or after** the briefing day. Tasks due before it are listed
 separately as "due before this day — check status".
 
