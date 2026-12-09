@@ -9,10 +9,10 @@ package. All personal data is synthetic. Tasks T2 (inbox triage) and T3 (meeting
 are future work, not part of the final system.
 
 **Final checkpoint** (evaluation, failure analysis, improvements, updated architecture):
-`docs/final/final_report.html`. Before/after traces of the two analyzed failures are in `docs/final/*.txt`. Presentation slides: `docs/final/final_checkpoint_slides.pptx`.
+`docs/final/final_report.md`. Before/after traces of the two analyzed failures are in `docs/final/*.txt`. Presentation slides: `docs/final/final_checkpoint_slides.pptx`.
 
-Integration checkpoint: `docs/checkpoint2/checkpoint2.html`. Progress-check write-up (execution trace, architecture diagram, summary, evals):
-`docs/checkpoint1/progress_check.html`. Plain-text traces: worked example `docs/checkpoint1/execution_trace.txt`; real academic-calendar run `docs/checkpoint1/academic_calendar_trace.txt`.
+Integration checkpoint: `docs/checkpoint2/checkpoint2.md`. Progress-check write-up (execution trace, architecture diagram, summary, evals):
+`docs/checkpoint1/progress_check.md`. Plain-text traces: worked example `docs/checkpoint1/execution_trace.txt`; real academic-calendar run `docs/checkpoint1/academic_calendar_trace.txt`.
 
 ## Setup (macOS / Linux)
 

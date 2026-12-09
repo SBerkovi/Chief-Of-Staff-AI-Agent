@@ -1,11 +1,10 @@
-"""Build docs/final/final_report.html from the saved eval results and traces (no LLM calls).
+"""Build docs/final/final_report.md from the saved eval results and traces (no LLM calls).
 
     .venv/bin/python docs/final/build_report.py
 
 Every number in the tables is read from eval/results-*.json, eval/regrade-*.json and traces/*.jsonl,
-so the report can be rebuilt and checked. The style block is taken from the checkpoint 2 page.
+so the report can be rebuilt and checked. The text around the tables is docs/final/report_template.md.
 """
-import html
 import json
 import re
 import sys
@@ -16,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 from eval.compare import trace_metrics  # noqa: E402
 
 E = ROOT / "eval"
-OUT = ROOT / "docs" / "final" / "final_report.html"
+OUT = ROOT / "docs" / "final" / "final_report.md"
 
 # ---- the runs (all 2026-12-09, gemini-3.5-flash) -------------------------------------------------
 # A: baseline code (checkpoint-2 code as cloned). Full pass + one repeat of B3, L1, T2. Graded with the final checks.
@@ -36,7 +35,8 @@ def load(name):
 
 
 def esc(s):
-    return html.escape(str(s), quote=True)
+    """Make text safe inside a Markdown table cell."""
+    return str(s).replace("|", "\\|").replace("\n", " ")
 
 
 def by_id(rows):
@@ -67,7 +67,7 @@ CAT = {"normal": "Normal", "long_task": "Long task", "hallucination": "Hallucina
 
 
 def pill(ok, yes="pass", no="FAIL"):
-    return f'<span class="pill {"ok" if ok else "warn"}">{yes if ok else no}</span>'
+    return f"**{yes if ok else no}**"
 
 
 def full_table(final_file, original_file=None, regrade_file=None):
@@ -75,20 +75,24 @@ def full_table(final_file, original_file=None, regrade_file=None):
     rows = load(final_file)
     orig = {r["id"]: r for r in load(original_file)} if original_file else {}
     regr = {r["id"]: r for r in load(regrade_file)} if regrade_file else {}
-    head = ("<tr><th>#</th><th>Case</th>"
-            + ("<th>Checks then</th><th>Final checks</th>" if orig else "<th>Result</th>")
-            + "<th>Time</th><th>LLM calls</th><th>Cost</th><th>Trace</th><th>Failed check</th></tr>")
+    head = ["#", "Case", "Category"] + (["Checks then", "Final checks"] if orig else ["Result"]) + [
+        "Time", "LLM calls", "Cost", "Trace", "Failed check"]
     body = []
     for r in rows:
         m = trace_metrics(r["trace_id"]) if r.get("trace_id") else {"seconds": 0, "llm_calls": 0, "cost": 0}
         g = regr.get(r["id"], r)  # the regrade has no X3 (an expected error cannot be re-run from a trace)
         failed = [k for k, v in g.get("checks", {}).items() if not v]
-        res = (f"<td>{pill(orig[r['id']]['passed'])}</td><td>{pill(g['passed'])}</td>" if orig
-               else f"<td>{pill(r['passed'])}</td>")
-        body.append(f"<tr><td class=n>{r['id']}</td><td>{esc(r['name'])}<br><span class=s>{CAT[r['category']]}</span></td>{res}"
-                    f"<td class=n>{m['seconds']:.1f} s</td><td class=n>{m['llm_calls']}</td><td class=n>${m['cost']:.3f}</td>"
-                    f"<td><code class=tid>{esc(r.get('trace_id') or '')}</code></td><td class=s>{esc('; '.join(failed))}</td></tr>")
-    return f'<div class="scroll"><table class="stack"><thead>{head}</thead><tbody>{"".join(body)}</tbody></table></div>'
+        res = [pill(orig[r["id"]]["passed"]), pill(g["passed"])] if orig else [pill(r["passed"])]
+        tid = f"`{r['trace_id']}`" if r.get("trace_id") else ""
+        body.append([r["id"], esc(r["name"]), CAT[r["category"]], *res, f"{m['seconds']:.1f} s", str(m["llm_calls"]),
+                     f"${m['cost']:.3f}", tid, esc("; ".join(failed))])
+    return md_table(head, body)
+
+
+def md_table(head, rows):
+    out = ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
+    out += ["| " + " | ".join(row) + " |" for row in rows]
+    return "\n".join(out)
 
 
 def totals(file):
@@ -99,21 +103,21 @@ def totals(file):
 
 
 def compare_table(case_ids, conditions):
-    head = "<tr><th>Case</th>" + "".join(f"<th>{esc(n)}</th>" for n, _ in conditions) + "</tr>"
+    head = ["Case"] + [n for n, _ in conditions]
     body = []
     for cid in case_ids:
         cells = []
         for _, data in conditions:
             rows = data.get(cid, [])
             if not rows:
-                cells.append("<td class=s>not run</td>")
+                cells.append("not run")
                 continue
             m = metrics(rows)
             wait = f" · calendar wait {m['wait']:.1f} s" if cid.startswith("T") else ""
-            cells.append(f'<td><b>{m["passed"]}/{m["n"]}</b> pass<br><span class=s>{m["seconds"]:.0f} s · '
-                         f'{m["llm"]:.1f} LLM calls · ${m["cost"]:.3f}{wait}</span></td>')
-        body.append(f"<tr><td class=n>{cid}</td>{''.join(cells)}</tr>")
-    return f'<div class="scroll"><table><thead>{head}</thead><tbody>{"".join(body)}</tbody></table></div>'
+            cells.append(f"**{m['passed']}/{m['n']}** pass<br>{m['seconds']:.0f} s · "
+                         f"{m['llm']:.1f} LLM calls · ${m['cost']:.3f}{wait}")
+        body.append([cid, *cells])
+    return md_table(head, body)
 
 
 def trace_pre(name, keep=None):
@@ -121,7 +125,7 @@ def trace_pre(name, keep=None):
     lines = text.splitlines()
     if keep:
         lines = [l for i, l in enumerate(lines) if keep(i, l)]
-    return f'<pre class="trace">{esc(chr(10).join(lines))}</pre>'
+    return "```text\n" + "\n".join(lines) + "\n```"
 
 
 def day_cost(prefix="20261209-"):
@@ -135,8 +139,6 @@ def day_cost(prefix="20261209-"):
 
 
 def main():
-    style = re.search(r"<style>.*?</style>", (ROOT / "docs/checkpoint2/checkpoint2.html").read_text(), re.S).group(0)
-    svg = (ROOT / "docs/final/architecture.svg").read_text()
     a_full, b_full, c_full = totals(A_FULL), totals(B_FULL), totals(C_FULL) if C_FULL else None
     a_orig = totals(A_FULL_ORIGINAL)
     A = merged([A_FULL] + A_REP)
@@ -145,9 +147,8 @@ def main():
     MX = merged([MIXED])
     cond = [("A · baseline code", A), ("Mixed · new tools, old skill", MX), ("B · change 1: code ranking + breaker", B),
             ("C · final: + answer what was asked", C)]
-    tpl = (ROOT / "docs/final/report_template.html").read_text()
+    tpl = (ROOT / "docs/final/report_template.md").read_text()
     fills = {
-        "STYLE": style, "SVG": svg,
         "A_ORIG_PASS": f"{a_orig['passed']}/{a_orig['n']}",
         "A_PASS": f"{a_full['passed'] + 1}/{a_full['n'] + 1}",  # + X3, which passed and cannot be regraded
         "B_PASS": f"{b_full['passed'] + 1}/{b_full['n'] + 1}",
@@ -156,13 +157,13 @@ def main():
         "A_TIME": f"{a_orig['seconds'] / 60:.1f} min", "C_TIME": f"{c_full['seconds'] / 60:.1f} min" if c_full else "–",
         "A_LLM": str(a_orig["llm"]), "C_LLM": str(c_full["llm"]) if c_full else "–",
         "BASELINE_TABLE": full_table(A_FULL_ORIGINAL, A_FULL_ORIGINAL, A_FULL),
-        "FINAL_TABLE": full_table(C_FULL) if C_FULL else "<p>(final pass not run yet)</p>",
+        "FINAL_TABLE": full_table(C_FULL) if C_FULL else "(final pass not run yet)",
         "COMPARE_TABLE": compare_table(["L1", "T2", "B3", "B4", "B2", "B1", "B5"], cond),
         "L1_BEFORE": trace_pre("L1_before_ranking_out_of_order.txt",
                                lambda i, l: i < 45 or 75 <= i < 80 or "Weekly Task Priority" in l or re.match(r"^\d\. \*\*T", l)),
         "T2_BEFORE": trace_pre("T2_before_timeout_retried.txt", lambda i, l: i < 60),
         "T2_AFTER": trace_pre("T2_after_circuit_breaker.txt", lambda i, l: 20 <= i < 56),
-        "FINAL_FILE": f"<code>eval/{C_FULL}</code>" if C_FULL else "not run",
+        "FINAL_FILE": f"`eval/{C_FULL}`" if C_FULL else "not run",
         "DAY_COST": f"${day_cost():.2f}",
         "L1_AFTER": trace_pre("L1_after_code_ranking.txt", lambda i, l: 20 <= i < 50),
     }

@@ -1,7 +1,7 @@
 // Generator for docs/final/final_checkpoint_slides.pptx.
 // Needs pptxgenjs, react, react-dom, react-icons and sharp (npm), and PPTX_SKILL pointing at the pptx skill
 // folder that holds scripts/apply_theme.js. Charts are drawn as shapes so they render in Keynote too.
-// Final checkpoint deck for the Chief-of-Staff agent. Numbers come from docs/final/final_report.html
+// Final checkpoint deck for the Chief-of-Staff agent. Numbers come from docs/final/final_report.md
 // (eval/results-20261209-*.json and the traces). Run: node build_deck.js <out.pptx>
 const pptxgen = require("pptxgenjs");
 const React = require("react");
