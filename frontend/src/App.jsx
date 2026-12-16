@@ -364,7 +364,9 @@ function DataTab({ flash }) {
       <div className="small muted">Goals: {(data.profile.goals || []).map((g) => `${g.tag} (+${g.importance_bonus})`).join(", ")}</div>
 
       <h3>Calendar outbox (events the agent created after approval)</h3>
-      {data.outbox.created_events?.length ? <pre>{JSON.stringify(data.outbox.created_events, null, 2)}</pre> : <p className="muted">Empty.</p>}
+      {data.outbox.created_events?.length
+        ? <SimpleTable rows={data.outbox.created_events} cols={["id", "title", "start", "end", "location", "attendees"]} />
+        : <p className="muted">Empty.</p>}
 
       <h3>Events ({data.events.length})</h3>
       <SimpleTable rows={data.events} cols={["id", "title", "start", "end", "location", "attendees"]} />
