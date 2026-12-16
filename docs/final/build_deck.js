@@ -75,7 +75,7 @@ async function icon(Comp, color) {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M + i * 3.95, y: 5.55, w: 3.7, h: 0.75, rectRadius: 0.1, fill: { color: C.accent1 }, line: { color: C.accent1 } });
     text(s, t, { x: M + i * 3.95 + 0.2, y: 5.55, w: 3.3, h: 0.75, fontSize: 16, color: C.background1, valign: "middle", bold: true });
   });
-  s.addNotes("TALK PLAN, 10 min max (aim for 9): title + request 1:00 · architecture 1:00 · live demo 2:30 (no slide; switch to the app after the architecture slide) · cases + baseline 1:00 · two failures 1:45 · fixes + retest 1:15 · final + findings 0:45. Split the sections between speakers so everyone talks; the backup slide is for Q&A only.\n\nThe agent plans a graduate student's day from their calendar and task list. This final checkpoint: run every case, read the traces, analyze two failures, fix them, retest and compare. All personal data is synthetic; the academic calendar is the real Marist calendar.");
+  s.addNotes("TALK PLAN, 10 min max (aim for 9): title + request 1:00 · architecture 1:00 · live demo 2:30 (no slide; switch to the app after the architecture slide) · cases + baseline 1:00 · two failures 1:45 · fixes + retest 1:15 · final + findings 0:45. Split the sections between speakers so everyone talks.\n\nThe agent plans a graduate student's day from their calendar and task list. This final checkpoint: run every case, read the traces, analyze two failures, fix them, retest and compare. All personal data is synthetic; the academic calendar is the real Marist calendar.");
 
   // ---------- 2. what it does ----------
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Overview" });
@@ -158,7 +158,7 @@ async function icon(Comp, color) {
     text(s, big, { x, y: 1.6, w: 3.6, h: 1.1, fontSize: 60, bold: true, color, fontFace: "Cambria" });
     text(s, label, { x, y: 2.75, w: 3.6, h: 0.7, fontSize: 15, color: C.accent4 });
   };
-  stat(M, "21/21", "on the checks of the time", C.accent3);
+  stat(M, "21/21", "on the original checks", C.accent3);
   stat(M + 4.1, "19/21", "same answers, stricter checks", C.accent2);
   stat(M + 8.2, "$0.59", "per full pass", C.text1);
   const found = [["L1", "Week plan broke the tie rule"], ["T2", "Waited twice for a dead calendar"], ["B3", "Short question got a full day plan"]];
@@ -168,7 +168,7 @@ async function icon(Comp, color) {
     badge(s, M, y + 0.05, f[0], HEX.orange);
     text(s, f[1], { x: M + 0.85, y, w: 6.6, h: 0.42, fontSize: 16, bold: true });
   });
-  s.addNotes("All normal and extreme categories behaved correctly on the checks of the time: no invented notes or exams, out-of-scope requests declined, ambiguous dates stated, failures degraded, the approval gate held. The automatic checks only test what they were written to test, so I read every answer and trace. Why the checks missed each: L1 order was checked only in B-cases; T2 checked each call\u2019s time, not the count; B3 had no check that the answer stays in scope (planner called in 1 of 2 baseline runs). Baseline full pass: 102 LLM calls, 8.6 min.");
+  s.addNotes("All normal and extreme categories behaved correctly on the original checks: no invented notes or exams, out-of-scope requests declined, ambiguous dates stated, failures degraded, the approval gate held. The automatic checks only test what they were written to test, so I read every answer and trace. Why the checks missed each: L1 order was checked only in B-cases; T2 checked each call\u2019s time, not the count; B3 had no check that the answer stays in scope (planner called in 1 of 2 baseline runs). Baseline full pass: 102 LLM calls, 8.6 min.");
 
   // ---------- 7. failure 1 ----------
   pres.addSection({ title: "Failure analysis" });
@@ -180,7 +180,7 @@ async function icon(Comp, color) {
   steps.forEach((st, i) => {
     const y = 1.95 + i * 1.3;
     s.addShape(pres.shapes.OVAL, { x: M, y: y + 0.05, w: 0.5, h: 0.5, fill: { color: st[3] }, line: { color: st[3] } });
-    text(s, String(i + 2), { x: M, y: y + 0.05, w: 0.5, h: 0.5, fontSize: 16, bold: true, color: C.background1, align: "center", valign: "middle" });
+    text(s, String(i + 1), { x: M, y: y + 0.05, w: 0.5, h: 0.5, fontSize: 16, bold: true, color: C.background1, align: "center", valign: "middle" });
     text(s, st[1], { x: M + 0.75, y, w: 5.4, h: 0.4, fontSize: 17, bold: true });
     text(s, st[2], { x: M + 0.75, y: y + 0.4, w: 5.4, h: 0.85, fontSize: 14, color: C.accent4 });
   });
@@ -191,6 +191,7 @@ async function icon(Comp, color) {
   };
   ranks(6.95, "Agent’s summary", ["T01  20", "T05  20", "T02  15", "T11  15"], HEX.orangeSoft, C.accent2);
   ranks(9.95, "The scale (code)", ["T05  20  16:00", "T01  20  17:00", "T11  15  11-18", "T02  15  11-20"], HEX.tealSoft, C.text2);
+  text(s, "score · due; a tie goes to the earlier deadline", { x: 9.95, y: 4.95, w: 2.85, h: 0.3, fontSize: 11, color: C.accent4, align: "center" });
   text(s, "Root cause: a rule left to the model, with nothing checking it (1 of 2 runs).",
     { x: M, y: 5.4, w: W - 2 * M, h: 0.75, fontSize: 15, bold: true });
   s.addNotes("Request: plan my week from Wednesday November 18 through Sunday November 22. Trace 20261209-000539-af0f77. The model called plan_day(T01, T05, T11, T04): the order was already wrong. Its priority summary put T01 before T05 and T02 before T11. B1\u2013B6 ranked correctly every time. The plans themselves were valid because the planner places only the IDs it is given. The failure was in the ranking: scores right, ties broken wrongly. L1's checks covered hours across days, not order.");
@@ -257,7 +258,7 @@ async function icon(Comp, color) {
     s.addShape(pres.shapes.RECTANGLE, { x: M + i * 2.5, y: 6.18, w: 0.25, h: 0.25, fill: { color: c[1] }, line: { color: c[1] } });
     text(s, c[0], { x: M + i * 2.5 + 0.35, y: 6.14, w: 2.1, h: 0.32, fontSize: 12, color: C.accent4, valign: "middle" });
   });
-  const rows = [["L1", "1/2 → 3/3 → 1/1", "ranking now from code"], ["T2", "0/2 → 3/3 → 1/1", "calendar wait halved"], ["B3", "1/2 → 0/3 → 4/4", "the side effect, then fixed"], ["B4", "1/1 → 0/1 → 4/4", "no planner after change 2"]];
+  const rows = [["L1", "1/2 → 3/3 → 1/1", "ranking now from code"], ["T2", "0/2 → 3/3 → 1/1", "calendar wait halved"], ["B3", "1/2 → 0/3 → 4/4", "the side effect, then fixed"], ["B4", "1/1 → 0/1 → 4/4", "same side effect, then fixed"]];
   text(s, "Runs passed (A → B → C)", { x: 8.55, y: 1.45, w: 4.2, h: 0.4, fontSize: 16, bold: true, fontFace: "Cambria" });
   rows.forEach((r, i) => {
     const y = 2.0 + i * 0.95;
@@ -285,8 +286,8 @@ async function icon(Comp, color) {
   text(s, "Key findings", { x: M, y: 0.55, w: 11, h: 0.8, fontSize: 40, bold: true, color: C.background1, fontFace: "Cambria" });
   const kf = [["Passing checks is not being right", "All 21 passed while three behaviors were wrong. The traces showed them."],
     ["Move rules from the prompt into code", "The model knew the tie rule and still broke it."],
-    ["Every fix can have side effects", "Fix 1 made short questions over-answer; rerunning caught it."],
-    ["Limits and next steps", "Few runs per case, one model, synthetic data. Next: inbox triage (T2) and follow-ups (T3)."]];
+    ["Every fix can have side effects", "Our first fixes made short questions over-answer; rerunning caught it."],
+    ["Limits and next steps", "Few runs per case, one model, synthetic data. Next: inbox triage and meeting follow-ups."]];
   kf.forEach((k, i) => {
     const col = i % 2, row = Math.floor(i / 2), x = M + col * 6.15, y = 1.75 + row * 2.6;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 5.9, h: 2.3, rectRadius: 0.08, fill: { color: "263042" }, line: { color: "263042" }, objectName: "finding " + (i + 1) });
@@ -295,27 +296,6 @@ async function icon(Comp, color) {
     text(s, k[1], { x: x + 0.9, y: y + 0.95, w: 4.75, h: 1.2, fontSize: 15, color: "D9E8EA" });
   });
   s.addNotes("Limits: 1\u20134 runs per case (most cases once per condition). Also next: the planning-mode experiment. Close on the method: evaluate, read the traces even when everything passes, turn every finding into an automatic check, fix, and rerun the neighboring cases.");
-
-  // ---------- backup: design decisions (for Q&A) ----------
-  pres.addSection({ title: "Backup" });
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Backup" });
-  s.addText("Backup · design decisions", { placeholder: "title" });
-  const dec = [
-    [fa.FaCalculator, "Rules in code, not prompts", "check_plan verifies deadlines, work hours, meetings and shortfalls; now the ranking is computed by code too"],
-    [fa.FaRobot, "A planner subagent", "Own prompt and loop, two tools only; code re-checks its plan before the main agent sees it"],
-    [fa.FaUserShield, "A permission gate", "Reads run; create_event waits for the user; anything else is denied. Claims of prior approval change nothing"],
-    [fa.FaPlug, "Calendar behind MCP", "A separate server process with a time limit and fault switches for testing"],
-    [fa.FaLifeRing, "Degrade, don’t guess", "Calendar down: give an order of work and hours, never clock times that may clash"],
-    [fa.FaStream, "Trace everything", "JSONL spans with tokens and cost, keys redacted; a readable step view for analysis"],
-  ];
-  for (let i = 0; i < dec.length; i++) {
-    const col = i % 3, row = Math.floor(i / 3), x = M + col * 4.1, y = 1.55 + row * 2.6;
-    card(s, x, y, 3.85, 2.35, HEX.light, "decision " + (i + 1));
-    await iconCircle(s, dec[i][0], x + 0.3, y + 0.3, 0.62, HEX.teal, HEX.white);
-    text(s, dec[i][1], { x: x + 1.08, y: y + 0.36, w: 2.6, h: 0.55, fontSize: 17, bold: true, valign: "middle" });
-    text(s, dec[i][2], { x: x + 0.3, y: y + 1.1, w: 3.3, h: 1.15, fontSize: 14, color: C.text1 });
-  }
-  s.addNotes("The common thread: the LLM chooses what to do, but anything that must be correct (a plan's times, now the ranking) is computed or checked by plain code, and anything that changes the user's data needs their approval.");
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
